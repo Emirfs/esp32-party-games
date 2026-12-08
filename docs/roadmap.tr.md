@@ -13,7 +13,7 @@ Fazların, görevlerinin ve bitiş ölçütlerinin tek kaynağı. Tasarım ve ku
 | 0 | Bağlantı: AP, captive portal, WebSocket test sayfası (artık `#diag`) | Kod bitti, saha testi açık |
 | 1 | Lobi, profiller, yönetici, oyun motoru iskeleti | Kod bitti; bitiş kontrolü gerçek telefon ister |
 | 2 | Vampir Köylü | Kod bitti, simülatör geçiyor; gerçek oyun açık |
-| 3 | Dağıtım: tarayıcıdan yükleme, sürümler, README | Bitti; v0.2.0 yayında; boş kartla bitiş kontrolü açık |
+| 3 | Dağıtım: tarayıcıdan yükleme, sürümler, README | Bitti; v0.3.0 yayında; boş kartla bitiş kontrolü açık |
 | 4 | Duyuru | Başlanmadı |
 | 5 | İsteğe bağlı eklentiler | Başlanmadı |
 | 6 | Yeni oyunlar | Beş yeni oyun (Casus Kim?, Kim Yapar?, Sahtekâr Kelime, Kim Yazdı?, Aynı Kafa): kod bitti, simülatörler geçiyor; gerçek oyunlar açık |

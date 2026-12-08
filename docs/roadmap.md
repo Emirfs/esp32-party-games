@@ -13,7 +13,7 @@ before the launch (phase 4); add-ons and new games come after it.
 | 0 | Connectivity: AP, captive portal, WebSocket test page (now `#diag`) | Code done, field test open |
 | 1 | Lobby, profiles, admin, game engine skeleton | Code done; exit check needs real phones |
 | 2 | Vampires & Villagers | Code done, simulator passes; real game open |
-| 3 | Distribution: browser flasher, releases, README | Done; v0.2.0 released; exit check on a blank board open |
+| 3 | Distribution: browser flasher, releases, README | Done; v0.3.0 released; exit check on a blank board open |
 | 4 | Launch | Not started |
 | 5 | Optional add-ons | Not started |
 | 6 | More games | Five new games (Who's the Spy, Who's Most Likely, Impostor Word, Who Wrote It, Same Mind): code done, simulators pass; real games open |
