@@ -13,8 +13,9 @@
 ![Vampir Köylü oyunundan dört telefon ekranı: vampirin rol kartı, gecenin kurban seçimi, şafaktan sonraki tartışma ve hükümde açılan oylar](docs/media/hero.png)
 
 Kart kendi Wi-Fi ağını açar; masadaki herkes bağlanıp telefon tarayıcısından
-oynar. İlk oyun: 5–15 kişilik **Vampir Köylü** (Werewolf/Mafya tarzı). Roller,
-gece hamleleri ve oylar kutuda tutulur; kimse başkasının kartını göremez, kimsenin
+oynar. Şimdilik iki oyun var: 5–15 kişilik **Vampir Köylü** (Werewolf/Mafya
+tarzı) ve 4–15 kişilik kelime oyunu **Casus Kim?**. Roller, gizli kelimeler, gece
+hamleleri ve oylar kutuda tutulur; kimse başkasının kartını göremez, kimsenin
 anlatıcı olması gerekmez. Arayüz İngilizce ve Türkçe.
 
 ## Hızlı başlangıç (2 dakika)
@@ -31,8 +32,8 @@ anlatıcı olması gerekmez. Arayüz İngilizce ve Türkçe.
 3. **Yönetici ol.** Herkes ad, avatar ve renk seçer. **Yönetici ol**'a ilk dokunan
    telefon oyunu yönetir; geç gelenler için Wi-Fi QR kodunu da o gösterir.
    Yönetici telefon kayıp mı? Kartın BOOT düğmesini 5 saniye basılı tutun.
-4. **Oyna.** Oyuncular **Varım**'a dokunur; yönetici **Vampir Köylü**'yü seçer,
-   ayarları yapar ve **Başlat**'a dokunur.
+4. **Oyna.** Oyuncular **Varım**'a dokunur; yönetici bir oyun seçer, ayarları
+   yapar ve **Başlat**'a dokunur.
 
 ## Vampir Köylü nasıl oynanır
 
@@ -50,6 +51,20 @@ anlatıcı olması gerekmez. Arayüz İngilizce ve Türkçe.
 - Ölen oyuncular ruh olur ve (varsayılan olarak) tüm rolleri görür.
 
 Kuralların tamamı: [docs/design.tr.md §8](docs/design.tr.md#8-vampir-köylü-kuralları).
+
+## Casus Kim? nasıl oynanır
+
+- **Gizli kelime:** casus dışında herkes aynı kelimeyi alır; casus yalnızca
+  kategorisini görür. Okumak için kartı basılı tutun.
+- **İpuçları:** rastgele seçilen ilk oyuncudan başlayıp masada sırayla herkes
+  kelimeyle ilgili tek kelime ya da kısa bir cümle söyler: bildiğinizi gösterecek
+  kadar, casusun tahmin edemeyeceği kadar. Sonra tartışın.
+- **Oylama:** herkes gizlice oy verir; en çok oyu alan elenir ve rolü açıklanır.
+- **Kazanma:** casus yakalanırsa siviller kazanır; ama casus 8 seçenek arasından
+  gizli kelimeyi bulursa yine kazanır. Casus 3 tur (ayarlanabilir) hayatta kalırsa
+  ya da yalnızca iki oyuncu kalırsa kazanır.
+
+Kuralların tamamı: [docs/design.tr.md §9](docs/design.tr.md#9-casus-kim-kuralları).
 
 ## Donanım: yalın ya da kutu
 

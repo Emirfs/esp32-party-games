@@ -8,8 +8,10 @@ kendilerine verilen görünümü çizer. Vampir Köylü (`firmware/src/games/vam
 testleri `firmware/test/` içinde, ekranları `web/src/` içinde) örnek alınacak
 uygulamadır: bu rehberle birlikte okuyun.
 
-Aşağıdaki örnek, uydurma bir `spy` oyunudur ("Casus Kim?": casus dışında herkes
-aynı gizli kelimeyi alır). Kendi oyununuzla değiştirin.
+Aşağıdaki örnek, kutunun ikinci oyunu olan `spy`dır ("Casus Kim?": casus
+dışında herkes aynı gizli kelimeyi alır); bitmiş kodu `firmware/src/games/spy.*`,
+`firmware/test/test_spy*/` ve `web/src/spy.tsx` içindedir. Kendi oyununuzla
+değiştirin.
 
 ## Dokunacağınız yerler
 

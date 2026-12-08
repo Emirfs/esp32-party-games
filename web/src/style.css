@@ -108,8 +108,13 @@ p {
   color: var(--ok);
 }
 
-.winner.vampires {
+.winner.vampires,
+.winner.spy {
   color: var(--vamp);
+}
+
+.winner.civilians {
+  color: var(--ok);
 }
 
 /* Controls */
@@ -390,7 +395,8 @@ legend,
   white-space: nowrap;
 }
 
-.role-tag.vampire {
+.role-tag.vampire,
+.role-tag.spy {
   background: var(--vamp);
   color: #fff;
 }
@@ -535,7 +541,8 @@ legend,
   font-size: 1.25rem;
 }
 
-.role-face.vampire .role-name {
+.role-face.vampire .role-name,
+.role-face.spy .role-name {
   color: var(--vamp);
 }
 
@@ -545,6 +552,16 @@ legend,
 
 .role-face.seer .role-name {
   color: var(--accent);
+}
+
+.tile.word .tile-name {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.secret-word strong {
+  font-size: 1.5rem;
 }
 
 .tiles {

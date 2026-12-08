@@ -186,6 +186,36 @@ on the admin phone uses the browser's speech synthesis; the box speaker
   living vampires ≥ everyone else alive.
 - **The dead** become ghosts; with the option on (default) they see every role and cannot interfere.
 
-## 9. Phases
+## 9. Who's the Spy rules
+
+(Turkish: *Casus Kim?*; a word game for 4–15 players.)
+
+**Roles:** one spy, everyone else a civilian. The box picks a category and a
+secret word from a built-in bilingual word list (6 categories of 12 words).
+Civilians see the category and the word; the spy sees only the category (option,
+on by default) or nothing.
+
+**Flow:** `LOBBY → ROLE CARD → CLUES → VOTE → VERDICT → (CLUES | GUESS | RESULT)`
+
+- **Role card:** like Vampires: held down to read, the spy's card has the same
+  layout as everyone else's, the clues start when everyone taps "Got it".
+- **Clues:** the box draws a random first player among everyone still in (the
+  spy included, so being first says nothing) and lists the order around the
+  table. Each player says one word or a short sentence about the secret word out
+  loud, specific enough to prove they know it but vague enough not to give it
+  to the spy; then the table discusses. 3 min by default; the admin can end it early.
+- **Vote:** as in Vampires: every player still in votes for someone or for
+  "nobody", votes stay hidden until everyone has voted, the most votes is out; a
+  tie gets one runoff among the tied, still tied means nobody is out.
+- **Verdict:** the voted-out player's role is always revealed. A civilian who is
+  out stays at the table and stays quiet.
+- **Guess:** if the spy is voted out, they get 30 s to pick the secret word from
+  8 words of the category (option, on by default). Right: the spy wins anyway;
+  wrong or no answer: the civilians win. The admin cannot skip this phase.
+- **Win:** the civilians win when the spy is caught (and misses the guess); the
+  spy wins after surviving the set number of rounds (3 by default, 1–5) or when
+  only two players are left.
+
+## 10. Phases
 
 Phases, tasks and exit criteria live in [roadmap.md](roadmap.md); the launch in [launch-plan.md](launch-plan.md).

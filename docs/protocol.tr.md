@@ -57,7 +57,7 @@ telefon bunun üzerine `hello`'yu yeniden gönderir (hello'su kaybolmuştur, ör
 | Mesaj | Etkisi |
 |---|---|
 | `{"t":"ack","phaseId":n}` | Rol kartında "Gördüm". |
-| `{"t":"act","phaseId":n,"target":pid}` | Gece seçimi (görev türü rolden anlaşılır). Gece bitene kadar değiştirilebilir. |
+| `{"t":"act","phaseId":n,"target":pid}` | Vampir Köylü: gece seçimi (görev türü rolden anlaşılır), gece bitene kadar değiştirilebilir. Casus Kim?: yakalanan casusun tahmini, `target` bir kelime dizinidir. |
 | `{"t":"vote","phaseId":n,"target":pid}` | Oy; `-1` = kimse. Oylar açıklanana kadar değiştirilebilir. |
 
 ## Hata kodları
@@ -81,7 +81,7 @@ telefon bunun üzerine `hello`'yu yeniden gönderir (hello'su kaybolmuştur, ör
   "players": [             // room members, by pid
     {"pid": 0, "name": "Ada", "avatar": "🦊", "color": 3, "online": true, "ready": true, "inGame": false}
   ],
-  "games": [{"id": "vampires", "min": 5, "max": 15}],
+  "games": [{"id": "vampires", "min": 5, "max": 15}, {"id": "spy", "min": 4, "max": 15}],
   "endsIn": 23000,         // ms left on the game's phase timer, -1 = none
   "box": {"ssid": "PartyGames-1A2B", "wifiPass": "partygames"},  // optional: admin only
   "game": {…},             // optional: a game exists (running or finished); the game's private view
@@ -170,3 +170,64 @@ Masa görünümü (`board`, herkese açık): `id`, `phase`, `phaseId`, `round`,
 edilenler, `end`'de hepsi), `acted` ve `actors` (gece: kaç canlı oyuncunun seçim
 yaptığı, asla neyi seçtiği değil; rol fazı: "Gördüm"ler), `dawn`, `vote`
 (`mine` olmadan), `tally`, `winner`.
+
+## Casus Kim? (`"spy"`)
+
+Kurallar: [design.tr.md §9](design.tr.md#9-casus-kim-kuralları). 4–15 oyuncu.
+
+Başlatma ayarları (eksik ya da aralık dışı → varsayılan):
+
+| Ayar | Varsayılan | Aralık |
+|---|---|---|
+| `spyKnowsCategory` (casus kategoriyi görür) | `true` | bool |
+| `lastGuess` (yakalanan casus kelimeyi tahmin edebilir) | `true` | bool |
+| `rounds` (casusun atlatması gereken ipucu turu) | `3` | 1–5 |
+| `clueSec` (ipuçları ve tartışma) | `180` | 30–600 |
+| `voteSec` | `60` | 20–180 |
+
+Fazlar: `role` → `clues` → `vote` → `verdict` → `clues` (sonraki tur) … →
+`guess` → `end`. Eşitlikler Vampir Köylü'deki gibi bir tur daha oylanır. Roller:
+`spy`, `civilian`. Süreler: rol kartı ≤ 90 sn, ipuçları ve oylama ayarlardan,
+hüküm 8 sn, tahmin 30 sn. Yöneticinin `skip`'i `guess` ve `end` dışındaki her fazda çalışır.
+
+Kelimeler dizin olarak gönderilir: `secret.category` ve `guess.category`
+kategoriyi, `secret.word`, `guess.choices` ve `guess.pick` kategori içindeki
+kelimeyi gösterir. Telefon bunları `web/src/i18n.ts` içindeki `SPY_WORDS` ile
+çevirir (her dilde 12'şer kelimelik 6 kategori); bu yapı
+`firmware/src/games/spy.h` içindeki `Spy::kCategories` ve
+`Spy::kWordsPerCategory` ile aynı olmalıdır.
+
+Casusun tahmini `{"t":"act","phaseId":n,"target":<kelime dizini>}` mesajıdır;
+yalnızca `guess` fazında, yalnızca casustan ve yalnızca `guess.choices` içindeki
+bir kelime için kabul edilir (değilse `bad_target`) ve oyunu hemen bitirir.
+
+Özel görünüm (`game`):
+
+```jsonc
+{
+  "id": "spy",
+  "phase": "clues",        // role | clues | vote | verdict | guess | end
+  "phaseId": 4,
+  "round": 1,              // clue round, 1-based
+  "rounds": 3,             // rounds the spy must survive
+  "seated": true,          // false: spectator (only id/phase/phaseId/round/rounds/seated/players/secret at end/winner)
+  "options": {"spyKnowsCategory": true, "lastGuess": true, "rounds": 3, "clueSec": 180, "voteSec": 60},
+  "players": [             // everyone in the game
+    {"pid": 0, "alive": true, "role": "civilian"}  // "role" only for me, for players who are out, and for everyone at end
+  ],
+  "role": "civilian",      // seated only: spy | civilian
+  "alive": true,           // seated only: false once voted out
+  "secret": {"category": 2, "word": 7},  // seated only (everyone at end); the spy gets {"category"} or {} (spyKnowsCategory off)
+  "acked": false, "ackCount": 3, "ackTotal": 7,  // role phase
+  "clues": {"first": 4, "order": [4, 5, 0, 1, 2]},  // clues: who speaks when, everyone still in
+  "vote": {"round": 1, "candidates": [0, 1, 2, 4, 5], "mine": -2, "cast": 2, "voters": 5},  // vote; as in Vampires
+  "tally": {"round": 1, "votes": [{"voter": 0, "target": 4}], "out": 4, "role": "civilian", "runoff": false},  // verdict; out -1 = nobody, role only when someone is out
+  "guess": {"spy": 4, "category": 2, "choices": [3, 7, 0, 11, 5, 9, 1, 6], "pick": -1},  // guess and end (if the spy got to guess); pick -1 = none
+  "winner": "civilians"    // end only: civilians | spy
+}
+```
+
+Masa görünümü (`board`, herkese açık): `id`, `phase`, `phaseId`, `round`,
+`rounds`, `players` (elenenlerin rolleri, `end`'de hepsi), `acted`/`actors`
+(rol fazı: onaylar), `clues`, `vote` (`mine` olmadan), `tally`, `guess`, ve
+`end`'de `secret` ile `winner`.

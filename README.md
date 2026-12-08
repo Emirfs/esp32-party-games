@@ -11,9 +11,10 @@
 ![Four phone screens from a game of Vampires & Villagers: the vampire's role card, the night's victim pick, the discussion after dawn and the open vote at the verdict](docs/media/hero.png)
 
 The board opens its own Wi-Fi; everyone at the table joins it and plays in the
-phone browser. First game: **Vampires & Villagers** (Werewolf/Mafia-style) for
-5–15 players. Roles, night moves and votes live on the box, so nobody can peek
-and nobody needs to be the narrator. The UI speaks English and Turkish.
+phone browser. Two games so far: **Vampires & Villagers** (Werewolf/Mafia-style)
+for 5–15 players and **Who's the Spy**, a word game for 4–15. Roles, secret
+words, night moves and votes live on the box, so nobody can peek and nobody
+needs to be the narrator. The UI speaks English and Turkish.
 
 ## Quick start (2 minutes)
 
@@ -28,8 +29,8 @@ and nobody needs to be the narrator. The UI speaks English and Turkish.
 3. **Become admin.** Everyone picks a name, avatar and colour. The first phone to
    tap **Become admin** runs the game; it also shows a Wi-Fi QR code for late
    arrivals. Admin phone lost? Hold the board's BOOT button for 5 seconds.
-4. **Play.** Players tap **I'm in**; the admin picks **Vampires & Villagers**,
-   sets the options and taps **Start**.
+4. **Play.** Players tap **I'm in**; the admin picks a game, sets the options
+   and taps **Start**.
 
 ## How to play Vampires & Villagers
 
@@ -46,6 +47,21 @@ and nobody needs to be the narrator. The UI speaks English and Turkish.
 - Dead players become ghosts and (by default) see every role.
 
 Full rules: [docs/design.md §8](docs/design.md#8-vampires--villagers-rules).
+
+## How to play Who's the Spy
+
+- **Secret word:** everyone gets the same word, except the spy, who only sees
+  its category. Hold your card to read it.
+- **Clues:** going round the table from a random first player, everyone says one
+  word or a short sentence about the word: enough to show you know it, not
+  enough for the spy to guess it. Then discuss.
+- **Vote:** everyone votes in secret; whoever gets the most votes is out and
+  their role is revealed.
+- **Win:** catch the spy and the civilians win, unless the spy then picks the
+  secret word out of 8 choices. The spy wins by surviving 3 rounds (an option)
+  or when only two players are left.
+
+Full rules: [docs/design.md §9](docs/design.md#9-whos-the-spy-rules).
 
 ## Hardware: bare or box
 

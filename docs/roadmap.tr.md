@@ -16,7 +16,7 @@ Fazların, görevlerinin ve bitiş ölçütlerinin tek kaynağı. Tasarım ve ku
 | 3 | Dağıtım: tarayıcıdan yükleme, sürümler, README | Bitti; v0.1.0 yayında; boş kartla bitiş kontrolü açık |
 | 4 | Duyuru | Başlanmadı |
 | 5 | İsteğe bağlı eklentiler | Başlanmadı |
-| 6 | Yeni oyunlar | Başlanmadı |
+| 6 | Yeni oyunlar | Casus Kim?: kod bitti, simülatör geçiyor; gerçek oyun açık |
 
 ## Faz 0 — Bağlantı
 
@@ -97,5 +97,6 @@ Her eklenti varsayılan kapalı, yönetici ayarlarından açılır ve pini deği
 
 ## Faz 6 — Yeni oyunlar
 
-- [ ] Casus Kim (motor arayüzünün genel olduğunu kanıtlar)
+- [x] Casus Kim? (motor arayüzünün genel olduğunu kanıtlar): kurallar tasarım §9'da, bot simülatörü `native`'de
+- [ ] Arkadaşlarla tam bir gerçek Casus Kim? oyunu
 - Bekleyenler: butonlu bilgi yarışması, "Kim en çok…?", İki doğru bir yalan, Çiz-tahmin et, Sahtekâr kelime

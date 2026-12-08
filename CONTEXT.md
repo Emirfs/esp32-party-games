@@ -26,15 +26,15 @@ TypeScript, UI in English (default) and Turkish. Design and rules:
 | `firmware/src/ws_hub.*` | `/ws` adapter: httpd sockets ↔ `core::Hub`, 250 ms tick, NVS store, platform (SSID, restart) | Protocol summary comment with `docs/protocol.md` |
 | `firmware/src/nvs_store.*`, `boot_button.*` | `Store` on NVS namespace `pg`; BOOT (GPIO0) held 5 s → admin reset | — |
 | `firmware/src/core/` | Portable logic (no ESP-IDF): `json` (writer/reader), `hub` (hello/ping, one socket per phone, idle close, view fan-out), `room` (profiles, lobby, admin, game host, snapshots), `game.h` (game interface), `rng.h`, `store.h` | `docs/protocol.md`, tests in `firmware/test/test_core` |
-| `firmware/src/games/` | `registry.*` (game list), `vampires.*` (Vampires & Villagers) | `docs/protocol.md`, `web/src/vampires.tsx`, tests in `firmware/test/test_vampires*` |
+| `firmware/src/games/` | `registry.*` (game list), `vampires.*` (Vampires & Villagers), `spy.*` (Who's the Spy) | `docs/protocol.md`, `web/src/{vampires,spy}.tsx`, tests in `firmware/test/test_{vampires,spy}*` |
 | `firmware/src/host/main.cpp` | Host simulator: `core/` + `games/` over stdin/stdout lines, file store in `firmware/.pio/host-store` | `web/scripts/sim.mjs` |
-| `firmware/test/` | Unity tests: `test_core`, `test_vampires`, `test_vampires_sim` (5000 random bot games) | — |
+| `firmware/test/` | Unity tests: `test_core`, `test_vampires`, `test_vampires_sim` (5000 random bot games), `test_spy`, `test_spy_sim` (3000 random bot games); `test_vampires/fake_host.h` is shared | — |
 | `firmware/tools/build_web.py` | PlatformIO pre-script (esp32-s3 env): builds `web/` on every firmware build | — |
 | `web/src/connection.ts` | WebSocket client (hello, ping/pong timeout, backoff, `seq`, err/buzz), device id (`pg.clientId`; `?dev=<name>` = per-tab id) | `docs/protocol.md` |
 | `web/src/types.ts` | View types | `docs/protocol.md` |
 | `web/src/app.tsx` | Root: link, screen/tab routing, toasts, narration, `#diag` | — |
-| `web/src/{ui,profile,lobby,admin,board,vampires,diag,qr}.tsx`, `device.ts` | Shared widgets; screens; QR; keep-awake video, vibration/flash, speech | New game → its screen file |
-| `web/src/i18n.ts` | UI strings `en`/`tr`, language choice (`pg.lang`) | Portal's inline strings |
+| `web/src/{ui,profile,lobby,admin,board,vampires,spy,diag,qr}.tsx`, `device.ts` | Shared widgets; screens; per-game start options (`OPTION_SPECS` in `admin.tsx`); QR; keep-awake video, vibration/flash, speech | New game → its screen file and its options in `admin.tsx` |
+| `web/src/i18n.ts` | UI strings `en`/`tr`, language choice (`pg.lang`), Who's the Spy word table `SPY_WORDS` | Portal's inline strings; `SPY_WORDS` shape with `Spy::kCategories`/`kWordsPerCategory` |
 | `web/public/portal.html` | Captive portal page, bilingual, copied verbatim by Vite | `config.h` address, `i18n.ts` language rule |
 | `web/scripts/gzip.mjs` | `dist/*.html` → `.html.gz` | `EMBED_FILES` list |
 | `web/scripts/sim.mjs` | Box simulator: serves `dist/`, bridges `/ws` to the host build (`npm run sim`, port 7420) | `firmware/src/host/main.cpp` line protocol |
@@ -56,6 +56,7 @@ TypeScript, UI in English (default) and Turkish. Design and rules:
 - **Add-on pin plan:** `docs/design.md` section 4.
 - **Embedded files:** `firmware/src/CMakeLists.txt` `EMBED_FILES` ↔ `firmware/platformio.ini` `board_build.embed_files` ↔ `web/scripts/gzip.mjs`.
 - **localStorage keys:** `pg.clientId`, `pg.lang` (shared by app and portal).
+- **Who's the Spy words:** the box sends word indexes only; `SPY_WORDS` in `web/src/i18n.ts` (6 categories × 12 words, same order in every language) ↔ `Spy::kCategories`, `Spy::kWordsPerCategory` in `firmware/src/games/spy.h`.
 
 ## Commands
 

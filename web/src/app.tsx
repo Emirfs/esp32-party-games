@@ -2,7 +2,7 @@
 // (docs/protocol.md "View"): profile, lobby, game, plus the admin's tabs.
 
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { AdminTab, DEFAULT_VAMPIRES } from './admin';
+import { AdminTab, type AllOptions, defaultOptions } from './admin';
 import { Board, narration, PhaseHeader, SeatList } from './board';
 import { clientId, initialLinkState, Link, type LinkState } from './connection';
 import { buzz, keepScreenOn, speak } from './device';
@@ -10,7 +10,8 @@ import { Diag } from './diag';
 import { type Lang, lang, setLang, t, tOr } from './i18n';
 import { Lobby } from './lobby';
 import { ProfileScreen } from './profile';
-import type { GameView, VampiresOptions, View } from './types';
+import { SpyScreen } from './spy';
+import type { GameView, View } from './types';
 import { type AppCtx, Ctx, type Send } from './ui';
 import { VampiresScreen } from './vampires';
 
@@ -41,6 +42,7 @@ function normalize(v: Partial<View>): View {
 
 function GameScreen({ g }: { g: GameView }) {
   if (g.id === 'vampires') return <VampiresScreen g={g} />;
+  if (g.id === 'spy') return <SpyScreen g={g} />;
   return (
     <section class="card">
       <PhaseHeader g={g} />
@@ -61,7 +63,7 @@ export function App() {
   const [tab, setTab] = useState<Tab>('main');
   const [editing, setEditing] = useState(false);
   const [narrate, setNarrate] = useState(false);
-  const [opts, setOpts] = useState<VampiresOptions>(DEFAULT_VAMPIRES);
+  const [opts, setOpts] = useState<AllOptions>(defaultOptions);
   const linkRef = useRef<Link | null>(null);
   const spokenPhase = useRef(-1);
 

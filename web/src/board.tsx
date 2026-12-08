@@ -1,8 +1,8 @@
 // Public table view (`board`) plus the result pieces the seated screens share.
 
 import { canSpeak } from './device';
-import { t, tOr } from './i18n';
-import type { BoardView, Dawn, Seat, Tally, TableView, View } from './types';
+import { spyWord, t, tOr } from './i18n';
+import type { BoardView, Clues, Dawn, Seat, Secret, SpyGuess, Tally, TableView, View } from './types';
 import { Countdown, nameOf, PhaseTitle, roleName, useApp, Who } from './ui';
 
 export function DawnSummary({ dawn }: { dawn?: Dawn }) {
@@ -33,22 +33,32 @@ export function DawnSummary({ dawn }: { dawn?: Dawn }) {
   );
 }
 
-export function TallyView({ tally }: { tally?: Tally }) {
+/** The verdict in words: who is out and what they were, per game. */
+function verdictLines(tally: Tally, game: string | undefined, view: View): string[] {
+  if (tally.runoff) return [t('runoff')];
+  if (game === 'spy') {
+    const out = tally.out ?? -1;
+    if (out < 0) return [t('nobodyOut')];
+    const name = nameOf(view, out);
+    return [t('votedOut', { name }), t(tally.role === 'spy' ? 'wasSpy' : 'notSpy', { name })];
+  }
+  const lynched = tally.lynched ?? -1;
+  if (lynched < 0) return [t('nobodyLynched')];
+  const name = nameOf(view, lynched);
+  return tally.role ? [t('lynched', { name }), t('wasRole', { name, role: roleName(tally.role) })] : [t('lynched', { name })];
+}
+
+export function TallyView({ tally, game }: { tally?: Tally; game?: string }) {
   const { view } = useApp();
   if (!tally) return null;
   const votes = tally.votes ?? [];
   return (
     <>
-      {tally.runoff ? (
-        <p class="headline">{t('runoff')}</p>
-      ) : tally.lynched >= 0 ? (
-        <>
-          <p class="headline">{t('lynched', { name: nameOf(view, tally.lynched) })}</p>
-          {tally.role && <p class="headline small">{t('wasRole', { name: nameOf(view, tally.lynched), role: roleName(tally.role) })}</p>}
-        </>
-      ) : (
-        <p class="headline">{t('nobodyLynched')}</p>
-      )}
+      {verdictLines(tally, game, view).map((line, i) => (
+        <p key={i} class={i ? 'headline small' : 'headline'}>
+          {line}
+        </p>
+      ))}
       <section class="card">
         <h2>{t('votes')}</h2>
         {votes.length ? (
@@ -69,6 +79,53 @@ export function TallyView({ tally }: { tally?: Tally }) {
   );
 }
 
+/** Who's the Spy: who gives a clue when, starting with `clues.first`. */
+export function ClueOrder({ clues }: { clues?: Clues }) {
+  if (!clues?.order?.length) return null;
+  return (
+    <section class="card stack">
+      <h2>{t('clueOrder')}</h2>
+      <ol class="seats">
+        {clues.order.map((pid, i) => (
+          <li key={pid}>
+            <span class="num">{i + 1}</span>
+            <Who pid={pid} small />
+          </li>
+        ))}
+      </ol>
+      <p class="muted small">{t('clueHint')}</p>
+    </section>
+  );
+}
+
+/** Who's the Spy: the caught spy is choosing; everyone else waits. */
+export function GuessWait({ guess }: { guess?: SpyGuess }) {
+  const { view } = useApp();
+  if (!guess) return null;
+  return <p class="headline">{t('guessWait', { name: nameOf(view, guess.spy) })}</p>;
+}
+
+/** Who's the Spy, at the end: the spy's guess (if any) and the secret word. */
+export function SpyReveal({ secret, guess }: { secret?: Secret; guess?: SpyGuess }) {
+  if (secret?.category === undefined || secret.word === undefined) return null;
+  const word = spyWord(secret.category, secret.word);
+  const right = guess?.pick === secret.word;
+  return (
+    <>
+      {guess && (
+        <p class="headline small">
+          {guess.pick < 0
+            ? t('guessNone')
+            : right
+              ? t('guessRight', { word })
+              : t('guessWrong', { guess: spyWord(secret.category, guess.pick) })}
+        </p>
+      )}
+      {!right && <p class="headline small">{t('theWordWas', { word })}</p>}
+    </>
+  );
+}
+
 export function Winner({ winner }: { winner?: string }) {
   if (!winner) return null;
   return <p class={`headline winner ${winner}`}>{tOr(`win_${winner}`, winner)}</p>;
@@ -79,7 +136,7 @@ export function Winner({ winner }: { winner?: string }) {
  * may know. `hideLiving` keeps living players' roles (mine, fellow vampires)
  * off a living player's list, where anyone glancing at the phone would see them.
  */
-export function SeatList({ seats, hideLiving }: { seats?: Seat[]; hideLiving?: boolean }) {
+export function SeatList({ seats, hideLiving, game }: { seats?: Seat[]; hideLiving?: boolean; game?: string }) {
   const { view } = useApp();
   if (!seats?.length) return null;
   return (
@@ -91,7 +148,7 @@ export function SeatList({ seats, hideLiving }: { seats?: Seat[]; hideLiving?: b
             <Who pid={s.pid} small />
             {p && !p.online && <span class="dot" title={t('offline')} />}
             {s.role && !(hideLiving && s.alive) && <span class={`role-tag ${s.role}`}>{roleName(s.role)}</span>}
-            {!s.alive && <span class="muted small">{t('dead')}</span>}
+            {!s.alive && <span class="muted small">{t(game === 'spy' ? 'outTag' : 'dead')}</span>}
           </li>
         );
       })}
@@ -134,10 +191,17 @@ export function Board({ board }: { board: BoardView }) {
         )}
       </section>
       {(board.phase === 'dawn' || board.phase === 'discussion') && <DawnSummary dawn={board.dawn} />}
-      {board.phase === 'verdict' && <TallyView tally={board.tally} />}
-      {board.phase === 'end' && <Winner winner={board.winner} />}
+      {board.phase === 'clues' && <ClueOrder clues={board.clues} />}
+      {board.phase === 'verdict' && <TallyView tally={board.tally} game={board.id} />}
+      {board.phase === 'guess' && <GuessWait guess={board.guess} />}
+      {board.phase === 'end' && (
+        <>
+          <Winner winner={board.winner} />
+          <SpyReveal secret={board.secret} guess={board.guess} />
+        </>
+      )}
       <section class="card">
-        <SeatList seats={board.players} />
+        <SeatList seats={board.players} game={board.id} />
       </section>
     </div>
   );
@@ -154,18 +218,25 @@ export function narration(board: BoardView, view: View): string | null {
       return board.dawn ? (board.dawn.died >= 0 ? t('died', { name: nameOf(view, board.dawn.died) }) : t('nobodyDied')) : null;
     case 'discussion':
       return t('say_discussion');
+    case 'clues':
+      return board.clues
+        ? t('say_clues', { n: board.round ?? 1, name: nameOf(view, board.clues.first) })
+        : null;
     case 'vote':
-      return t('say_vote');
-    case 'verdict': {
-      const tally = board.tally;
-      if (!tally) return null;
-      if (tally.runoff) return t('runoff');
-      if (tally.lynched < 0) return t('nobodyLynched');
-      const name = nameOf(view, tally.lynched);
-      return `${t('lynched', { name })}${tally.role ? ` ${t('wasRole', { name, role: roleName(tally.role) })}` : ''}`;
+      return t(board.id === 'spy' ? 'say_spyVote' : 'say_vote');
+    case 'verdict':
+      return board.tally ? verdictLines(board.tally, board.id, view).join(' ') : null;
+    case 'guess':
+      return t('say_guess');
+    case 'end': {
+      const win = board.winner ? tOr(`win_${board.winner}`, '') : '';
+      const secret = board.secret;
+      const word =
+        secret?.category !== undefined && secret.word !== undefined
+          ? t('theWordWas', { word: spyWord(secret.category, secret.word) })
+          : '';
+      return [win, word].filter(Boolean).join(' ') || null;
     }
-    case 'end':
-      return board.winner ? tOr(`win_${board.winner}`, '') || null : null;
     default:
       return null;
   }

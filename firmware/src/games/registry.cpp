@@ -2,12 +2,13 @@
 
 #include <cstring>
 
+#include "spy.h"
 #include "vampires.h"
 
 namespace games {
 
 namespace {
-const GameInfo* const kGames[] = {&Vampires::kInfo};
+const GameInfo* const kGames[] = {&Vampires::kInfo, &Spy::kInfo};
 constexpr size_t kCount = sizeof kGames / sizeof kGames[0];
 }  // namespace
 
@@ -25,6 +26,7 @@ const GameInfo* find(const char* id) {
 std::unique_ptr<Game> create(const char* id, GameHost& host) {
   const GameInfo* g = find(id);
   if (g == &Vampires::kInfo) return std::unique_ptr<Game>(new Vampires(host));
+  if (g == &Spy::kInfo) return std::unique_ptr<Game>(new Spy(host));
   return nullptr;
 }
 

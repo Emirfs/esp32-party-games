@@ -75,8 +75,9 @@ void endNight(FakeHost& host, Vampires& g) {
 // ---------------------------------------------------------------- setup
 
 void test_registry() {
-  TEST_ASSERT_EQUAL(1, static_cast<int>(games::count()));
-  TEST_ASSERT_EQUAL_STRING("vampires", games::info(0).id);
+  TEST_ASSERT_EQUAL(2, static_cast<int>(games::count()));
+  TEST_ASSERT_EQUAL_STRING("vampires", games::info(0).id);  // first = the admin's default pick
+  TEST_ASSERT_EQUAL_STRING("spy", games::info(1).id);
   const GameInfo* info = games::find("vampires");
   TEST_ASSERT_NOT_NULL(info);
   TEST_ASSERT_EQUAL(5, info->minPlayers);

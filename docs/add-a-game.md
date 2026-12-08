@@ -8,8 +8,10 @@ are given. Vampires & Villagers (`firmware/src/games/vampires.*`, its tests in
 `firmware/test/`, its screens in `web/src/`) is the reference implementation:
 read it alongside this guide.
 
-The running example below is a made-up game `spy` ("Who's the Spy": everyone
-but the spy gets the same secret word). Replace it with your own.
+The running example below is `spy` ("Who's the Spy": everyone but the spy gets
+the same secret word), the box's second game: its finished code is
+`firmware/src/games/spy.*`, `firmware/test/test_spy*/` and `web/src/spy.tsx`.
+Replace it with your own.
 
 ## What you will touch
 

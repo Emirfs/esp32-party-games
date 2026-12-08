@@ -16,7 +16,7 @@ before the launch (phase 4); add-ons and new games come after it.
 | 3 | Distribution: browser flasher, releases, README | Done; v0.1.0 released; exit check on a blank board open |
 | 4 | Launch | Not started |
 | 5 | Optional add-ons | Not started |
-| 6 | More games | Not started |
+| 6 | More games | Who's the Spy: code done, simulator passes; real game open |
 
 ## Phase 0 — Connectivity
 
@@ -97,5 +97,6 @@ Each add-on is off by default, enabled and re-pinned from admin settings, and ha
 
 ## Phase 6 — More games
 
-- [ ] Who's the Spy (proves the engine interface is general)
+- [x] Who's the Spy (proves the engine interface is general): rules in design §9, bot simulator in `native`
+- [ ] A full real game of Who's the Spy with friends
 - Backlog: quiz with buzzer, Who's most likely, Two truths and a lie, Draw & guess, Imposter word game

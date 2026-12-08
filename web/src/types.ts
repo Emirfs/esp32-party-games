@@ -54,7 +54,10 @@ export interface VoteState {
 export interface Tally {
   round: number;
   votes: { voter: number; target: number }[];
-  lynched: number;
+  /** Vampires: the lynched player, -1 = nobody. */
+  lynched?: number;
+  /** Who's the Spy: the voted-out player, -1 = nobody. */
+  out?: number;
   role?: string;
   runoff?: boolean;
 }
@@ -65,6 +68,36 @@ export interface VampiresOptions {
   suspicion: boolean;
   discussionSec: number;
   voteSec: number;
+}
+
+export interface SpyOptions {
+  spyKnowsCategory: boolean;
+  lastGuess: boolean;
+  rounds: number;
+  clueSec: number;
+  voteSec: number;
+}
+
+/** Start options of any game, by option name. */
+export type GameOptions = Record<string, boolean | number>;
+
+/** Who's the Spy: word indexes into SPY_WORDS (web/src/i18n.ts). */
+export interface Secret {
+  category?: number;
+  word?: number;
+}
+
+export interface Clues {
+  first: number;
+  order: number[];
+}
+
+export interface SpyGuess {
+  spy: number;
+  category: number;
+  choices: number[];
+  /** -1 = no guess (yet). */
+  pick: number;
 }
 
 /** Keys shared by the private game view and the public board. */
@@ -78,11 +111,16 @@ export interface TableView {
   vote?: VoteState;
   tally?: Tally;
   winner?: string;
+  // Who's the Spy
+  rounds?: number;
+  secret?: Secret;
+  clues?: Clues;
+  guess?: SpyGuess;
 }
 
 export interface GameView extends TableView {
   seated: boolean;
-  options?: Partial<VampiresOptions>;
+  options?: Partial<GameOptions>;
   role?: string;
   alive?: boolean;
   acked?: boolean;

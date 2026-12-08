@@ -155,6 +155,46 @@ const en = {
   say_discussion: 'Discuss! Who is the vampire?',
   say_vote: 'Time to vote.',
 
+  // Who's the Spy
+  game_spy: "Who's the Spy",
+  opt_spyKnowsCategory: 'The spy sees the category',
+  opt_lastGuess: 'A caught spy may guess the word',
+  opt_rounds: 'Rounds',
+  opt_clueSec: 'Clues and discussion (seconds)',
+  phase_clues: 'Clues · round {n}',
+  phase_guess: "The spy's guess",
+  role_spy: 'Spy',
+  role_civilian: 'Civilian',
+  roleDesc_spy: "You don't know the secret word. Listen to the clues, blend in and don't get caught.",
+  roleDesc_civilian: 'Give a clue that shows you know the word without giving it away to the spy.',
+  secretWord: 'Secret word',
+  category: 'Category',
+  noHint: 'No hint: listen carefully.',
+  holdWord: 'Hold to see the word',
+  clueOrder: 'Clue order',
+  clueHint: 'In this order, everyone says one word or a short sentence about the secret word, out loud. Then discuss.',
+  firstClue: '{name} starts.',
+  toVote: 'Go to the vote',
+  spyVoteTitle: 'Who is the spy?',
+  votedOut: '{name} was voted out.',
+  wasSpy: '{name} was the spy!',
+  notSpy: '{name} was not the spy.',
+  nobodyOut: 'Nobody was voted out.',
+  guessTitle: 'Which one is the secret word?',
+  guessWait: '{name} is guessing the secret word…',
+  guessRight: 'The spy guessed the word: {word}!',
+  guessWrong: 'The spy guessed {guess}.',
+  guessNone: 'The spy did not guess.',
+  theWordWas: 'The secret word was {word}.',
+  win_spy: 'The spy wins!',
+  win_civilians: 'The civilians win!',
+  outPlayer: 'You are out. Watch, but stay quiet.',
+  outNoVote: 'Players who are out do not vote.',
+  outTag: 'out',
+  say_clues: 'Round {n}. {name} gives the first clue.',
+  say_spyVote: 'Time to vote. Who is the spy?',
+  say_guess: 'The spy was caught! Now they may guess the word.',
+
   // Diagnostics (#diag)
   latency: 'Latency',
   reconnects: 'Reconnects',
@@ -338,6 +378,46 @@ const tr: Record<Key, string> = {
   say_discussion: 'Tartışın! Vampir kim?',
   say_vote: 'Oylama zamanı.',
 
+  // Casus Kim?
+  game_spy: 'Casus Kim?',
+  opt_spyKnowsCategory: 'Casus kategoriyi görsün',
+  opt_lastGuess: 'Yakalanan casus kelimeyi tahmin edebilsin',
+  opt_rounds: 'Tur sayısı',
+  opt_clueSec: 'İpucu ve tartışma (saniye)',
+  phase_clues: 'İpuçları · {n}. tur',
+  phase_guess: 'Casusun tahmini',
+  role_spy: 'Casus',
+  role_civilian: 'Sivil',
+  roleDesc_spy: 'Gizli kelimeyi bilmiyorsun. İpuçlarını dinle, aralarına karış ve yakalanma.',
+  roleDesc_civilian: 'Kelimeyi bildiğini gösteren ama casusa ele vermeyen bir ipucu ver.',
+  secretWord: 'Gizli kelime',
+  category: 'Kategori',
+  noHint: 'İpucu yok: dikkatle dinle.',
+  holdWord: 'Kelimeyi görmek için basılı tut',
+  clueOrder: 'İpucu sırası',
+  clueHint: 'Bu sırayla herkes gizli kelimeyle ilgili tek kelime ya da kısa bir cümleyi yüksek sesle söyler. Sonra tartışın.',
+  firstClue: '{name} başlıyor.',
+  toVote: 'Oylamaya geç',
+  spyVoteTitle: 'Casus kim?',
+  votedOut: '{name} oylamayla elendi.',
+  wasSpy: '{name} casustu!',
+  notSpy: '{name} casus değildi.',
+  nobodyOut: 'Kimse elenmedi.',
+  guessTitle: 'Gizli kelime hangisi?',
+  guessWait: '{name} gizli kelimeyi tahmin ediyor…',
+  guessRight: 'Casus kelimeyi bildi: {word}!',
+  guessWrong: 'Casusun tahmini: {guess}.',
+  guessNone: 'Casus tahmin etmedi.',
+  theWordWas: 'Gizli kelime: {word}.',
+  win_spy: 'Casus kazandı!',
+  win_civilians: 'Siviller kazandı!',
+  outPlayer: 'Elendin. İzle ama sessiz kal.',
+  outNoVote: 'Elenen oyuncular oy vermez.',
+  outTag: 'elendi',
+  say_clues: '{n}. tur. İlk ipucunu {name} veriyor.',
+  say_spyVote: 'Oylama zamanı. Casus kim?',
+  say_guess: 'Casus yakalandı! Şimdi kelimeyi tahmin edebilir.',
+
   latency: 'Gecikme',
   reconnects: 'Yeniden bağlanma',
   lastGap: 'Son kopukluk',
@@ -407,4 +487,37 @@ export function t(key: Key, params: Record<string, string | number> = {}): strin
 /** Translates `<prefix><id>` when that key exists, otherwise returns `fallback`. */
 export function tOr(key: string, fallback: string, params?: Record<string, string | number>): string {
   return isKey(key) ? t(key, params) : fallback;
+}
+
+/**
+ * Who's the Spy word table: SPY_WORDS[lang][category].words[word]. The box
+ * only sends indexes, so the shape (6 categories of 12 words, same order in
+ * every language) must match Spy::kCategories and Spy::kWordsPerCategory in
+ * firmware/src/games/spy.h. Add words only together with the firmware.
+ */
+export const SPY_WORDS: Record<Lang, { name: string; words: string[] }[]> = {
+  en: [
+    { name: 'Places', words: ['Beach', 'Hospital', 'School', 'Airport', 'Cinema', 'Library', 'Supermarket', 'Stadium', 'Museum', 'Restaurant', 'Zoo', 'Train station'] },
+    { name: 'Food', words: ['Pizza', 'Ice cream', 'Soup', 'Kebab', 'Pancake', 'Salad', 'Burger', 'Pasta', 'Popcorn', 'Chocolate', 'Omelette', 'Sushi'] },
+    { name: 'Animals', words: ['Cat', 'Dog', 'Elephant', 'Penguin', 'Lion', 'Dolphin', 'Snake', 'Owl', 'Horse', 'Bee', 'Giraffe', 'Crocodile'] },
+    { name: 'Jobs', words: ['Doctor', 'Teacher', 'Chef', 'Pilot', 'Firefighter', 'Police officer', 'Farmer', 'Dentist', 'Photographer', 'Hairdresser', 'Lawyer', 'Astronaut'] },
+    { name: 'Things at home', words: ['Umbrella', 'Mirror', 'Pillow', 'Toothbrush', 'Fridge', 'Clock', 'Candle', 'Key', 'Scissors', 'Lamp', 'Remote control', 'Vacuum cleaner'] },
+    { name: 'Sports and hobbies', words: ['Football', 'Swimming', 'Chess', 'Tennis', 'Skiing', 'Yoga', 'Basketball', 'Fishing', 'Cycling', 'Boxing', 'Dancing', 'Camping'] },
+  ],
+  tr: [
+    { name: 'Yerler', words: ['Plaj', 'Hastane', 'Okul', 'Havalimanı', 'Sinema', 'Kütüphane', 'Süpermarket', 'Stadyum', 'Müze', 'Restoran', 'Hayvanat bahçesi', 'Tren istasyonu'] },
+    { name: 'Yiyecekler', words: ['Pizza', 'Dondurma', 'Çorba', 'Kebap', 'Krep', 'Salata', 'Hamburger', 'Makarna', 'Patlamış mısır', 'Çikolata', 'Omlet', 'Suşi'] },
+    { name: 'Hayvanlar', words: ['Kedi', 'Köpek', 'Fil', 'Penguen', 'Aslan', 'Yunus', 'Yılan', 'Baykuş', 'At', 'Arı', 'Zürafa', 'Timsah'] },
+    { name: 'Meslekler', words: ['Doktor', 'Öğretmen', 'Aşçı', 'Pilot', 'İtfaiyeci', 'Polis', 'Çiftçi', 'Diş hekimi', 'Fotoğrafçı', 'Kuaför', 'Avukat', 'Astronot'] },
+    { name: 'Evdeki eşyalar', words: ['Şemsiye', 'Ayna', 'Yastık', 'Diş fırçası', 'Buzdolabı', 'Saat', 'Mum', 'Anahtar', 'Makas', 'Lamba', 'Kumanda', 'Elektrikli süpürge'] },
+    { name: 'Spor ve hobiler', words: ['Futbol', 'Yüzme', 'Satranç', 'Tenis', 'Kayak', 'Yoga', 'Basketbol', 'Balık tutma', 'Bisiklet', 'Boks', 'Dans', 'Kamp'] },
+  ],
+};
+
+export function spyCategory(category: number): string {
+  return SPY_WORDS[current][category]?.name ?? SPY_WORDS.en[category]?.name ?? `#${category}`;
+}
+
+export function spyWord(category: number, word: number): string {
+  return SPY_WORDS[current][category]?.words[word] ?? SPY_WORDS.en[category]?.words[word] ?? `#${word}`;
 }

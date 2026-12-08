@@ -5,47 +5,73 @@ import { useState } from 'preact/hooks';
 import { t, tOr } from './i18n';
 import { PlayerRow } from './lobby';
 import { Qr, wifiQrText } from './qr';
-import type { GameInfo, VampiresOptions } from './types';
+import type { GameInfo, GameOptions } from './types';
 import { nameOf, PhaseTitle, useApp } from './ui';
 
-export const DEFAULT_VAMPIRES: VampiresOptions = {
-  revealRole: true,
-  ghostsSeeRoles: true,
-  suspicion: true,
-  discussionSec: 180,
-  voteSec: 60,
+interface OptionSpec {
+  defaults: GameOptions;
+  flags: string[];
+  /** [name, min, max, step], ranges as in docs/protocol.md. */
+  numbers: [string, number, number, number][];
+}
+
+/** Each game's start options; a game missing here starts with the box's defaults. */
+const OPTION_SPECS: Record<string, OptionSpec> = {
+  vampires: {
+    defaults: { revealRole: true, ghostsSeeRoles: true, suspicion: true, discussionSec: 180, voteSec: 60 },
+    flags: ['revealRole', 'ghostsSeeRoles', 'suspicion'],
+    numbers: [
+      ['discussionSec', 30, 600, 30],
+      ['voteSec', 20, 180, 10],
+    ],
+  },
+  spy: {
+    defaults: { spyKnowsCategory: true, lastGuess: true, rounds: 3, clueSec: 180, voteSec: 60 },
+    flags: ['spyKnowsCategory', 'lastGuess'],
+    numbers: [
+      ['rounds', 1, 5, 1],
+      ['clueSec', 30, 600, 30],
+      ['voteSec', 20, 180, 10],
+    ],
+  },
 };
 
-const FLAGS = ['revealRole', 'ghostsSeeRoles', 'suspicion'] as const;
-const NUMBERS = [
-  ['discussionSec', 30, 600, 30],
-  ['voteSec', 20, 180, 10],
-] as const;
+export type AllOptions = Record<string, GameOptions>;
+
+export function defaultOptions(): AllOptions {
+  const all: AllOptions = {};
+  for (const [id, spec] of Object.entries(OPTION_SPECS)) all[id] = { ...spec.defaults };
+  return all;
+}
+
 const BOX_URL = 'http://192.168.4.1';
 
-function VampiresForm({ opts, onChange }: { opts: VampiresOptions; onChange: (o: VampiresOptions) => void }) {
+// The admin's game pick outlives the tab switch (the tab unmounts StartGame).
+let lastGameId = '';
+
+function OptionsForm({ spec, opts, onChange }: { spec: OptionSpec; opts: GameOptions; onChange: (o: GameOptions) => void }) {
   return (
     <fieldset class="stack">
       <legend>{t('options')}</legend>
-      {FLAGS.map((k) => (
+      {spec.flags.map((k) => (
         <label class="switch" key={k}>
-          <input type="checkbox" checked={opts[k]} onChange={(e) => onChange({ ...opts, [k]: e.currentTarget.checked })} />
-          <span>{t(`opt_${k}`)}</span>
+          <input type="checkbox" checked={!!opts[k]} onChange={(e) => onChange({ ...opts, [k]: e.currentTarget.checked })} />
+          <span>{tOr(`opt_${k}`, k)}</span>
         </label>
       ))}
-      {NUMBERS.map(([k, min, max, step]) => (
+      {spec.numbers.map(([k, min, max, step]) => (
         <label class="field" key={k}>
-          <span>{t(`opt_${k}`)}</span>
+          <span>{tOr(`opt_${k}`, k)}</span>
           <input
             type="number"
             inputMode="numeric"
             min={min}
             max={max}
             step={step}
-            value={opts[k]}
+            value={Number(opts[k])}
             onChange={(e) => {
               const n = Math.round(Number(e.currentTarget.value));
-              onChange({ ...opts, [k]: Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : DEFAULT_VAMPIRES[k] });
+              onChange({ ...opts, [k]: Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : spec.defaults[k] });
             }}
           />
         </label>
@@ -54,14 +80,20 @@ function VampiresForm({ opts, onChange }: { opts: VampiresOptions; onChange: (o:
   );
 }
 
-function StartGame({ opts, setOpts }: { opts: VampiresOptions; setOpts: (o: VampiresOptions) => void }) {
+function StartGame({ opts, setOpts }: { opts: AllOptions; setOpts: (o: AllOptions) => void }) {
   const { view, send } = useApp();
   const games = view.games ?? [];
-  const [gameId, setGameId] = useState(games[0]?.id ?? '');
+  const [gameId, setGameIdState] = useState(lastGameId || (games[0]?.id ?? ''));
+  const setGameId = (id: string) => {
+    lastGameId = id;
+    setGameIdState(id);
+  };
   const game: GameInfo | undefined = games.find((g) => g.id === gameId) ?? games[0];
   if (!game) return null;
   const ready = view.players.filter((p) => p.ready).length;
   const fits = ready >= game.min && ready <= game.max;
+  const spec = OPTION_SPECS[game.id];
+  const options = opts[game.id] ?? spec?.defaults ?? {};
   return (
     <section class="card stack">
       <h2>{t('game')}</h2>
@@ -75,12 +107,8 @@ function StartGame({ opts, setOpts }: { opts: VampiresOptions; setOpts: (o: Vamp
         </div>
       )}
       {games.length === 1 && <strong>{tOr(`game_${game.id}`, game.id)}</strong>}
-      {game.id === 'vampires' && <VampiresForm opts={opts} onChange={setOpts} />}
-      <button
-        class="primary"
-        disabled={!fits}
-        onClick={() => send({ t: 'start', game: game.id, options: game.id === 'vampires' ? opts : {} })}
-      >
+      {spec && <OptionsForm spec={spec} opts={options} onChange={(o) => setOpts({ ...opts, [game.id]: o })} />}
+      <button class="primary" disabled={!fits} onClick={() => send({ t: 'start', game: game.id, options })}>
         {t('start', { n: ready })}
       </button>
       {!fits && <p class="muted small center">{t('needPlayers', { min: game.min, max: game.max })}</p>}
@@ -99,8 +127,9 @@ function RunningGame() {
         {tOr(`game_${g.id}`, g.id)} · <PhaseTitle phase={g.phase} round={g.round} />
       </h2>
       {!ended && (
-        <button class="secondary" disabled={g.phase === 'night'} onClick={() => send({ t: 'skip' })}>
-          {g.phase === 'discussion' ? t('endDiscussion') : t('skip')}
+        // The box refuses skip in these phases (docs/protocol.md).
+        <button class="secondary" disabled={g.phase === 'night' || g.phase === 'guess'} onClick={() => send({ t: 'skip' })}>
+          {g.phase === 'discussion' ? t('endDiscussion') : g.phase === 'clues' ? t('toVote') : t('skip')}
         </button>
       )}
       <button
@@ -142,7 +171,7 @@ function WifiSettings() {
   );
 }
 
-export function AdminTab({ opts, setOpts }: { opts: VampiresOptions; setOpts: (o: VampiresOptions) => void }) {
+export function AdminTab({ opts, setOpts }: { opts: AllOptions; setOpts: (o: AllOptions) => void }) {
   const { view, send } = useApp();
   const box = view.box;
   return (

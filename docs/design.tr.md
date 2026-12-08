@@ -174,6 +174,36 @@ telefonundaki anlatım tarayıcının konuşma sentezini kullanır; kutu hoparl�
 - **Kazanma:** tüm vampirler ölünce köy; yaşayan vampir ≥ yaşayan diğerleri olunca vampirler.
 - **Ölüler** ruh olur; ayar açıksa (varsayılan) tüm rolleri görür, müdahale edemez.
 
-## 9. Fazlar
+## 9. Casus Kim? kuralları
+
+(İngilizce: *Who's the Spy*; 4–15 oyunculu bir kelime oyunu.)
+
+**Roller:** bir casus, geri kalan herkes sivil. Kutu, yerleşik iki dilli kelime
+listesinden (12'şer kelimelik 6 kategori) bir kategori ve gizli bir kelime seçer.
+Siviller kategoriyi ve kelimeyi görür; casus yalnızca kategoriyi görür (ayar,
+varsayılan açık) ya da hiçbir şey görmez.
+
+**Akış:** `LOBİ → ROL KARTI → İPUÇLARI → OYLAMA → HÜKÜM → (İPUÇLARI | TAHMİN | SONUÇ)`
+
+- **Rol kartı:** Vampir Köylü'deki gibi: basılı tutunca okunur, casusun kartı
+  herkesinkiyle aynı düzendedir, herkes "Anladım" deyince ipuçları başlar.
+- **İpuçları:** kutu oyunda kalan herkes arasından (casus dahil; ilk olmak bir şey
+  söylemesin diye) rastgele bir ilk oyuncu çeker ve masadaki sırayı gösterir.
+  Herkes gizli kelimeyle ilgili tek kelime ya da kısa bir cümleyi yüksek sesle
+  söyler: kelimeyi bildiğini gösterecek kadar belirgin, casusa ele vermeyecek kadar
+  belirsiz. Sonra masa tartışır. Varsayılan 3 dk; yönetici erken bitirebilir.
+- **Oylama:** Vampir Köylü'deki gibi: oyunda kalan herkes birine ya da "kimse"ye
+  oy verir, herkes oy verene kadar oylar gizlidir, en çok oyu alan elenir;
+  eşitlikte yalnız eşitler arasında bir tur daha yapılır, yine eşitse kimse elenmez.
+- **Hüküm:** elenen oyuncunun rolü her zaman açıklanır. Elenen sivil masada kalır
+  ve sessiz kalır.
+- **Tahmin:** casus elenirse kategorinin 8 kelimesi arasından gizli kelimeyi seçmek
+  için 30 sn'si olur (ayar, varsayılan açık). Bilirse yine casus kazanır; bilemez ya
+  da seçmezse siviller kazanır. Yönetici bu fazı atlayamaz.
+- **Kazanma:** casus yakalanırsa (ve tahmini tutmazsa) siviller kazanır; casus
+  belirlenen tur sayısı boyunca (varsayılan 3, 1–5) hayatta kalırsa ya da yalnızca
+  iki oyuncu kalırsa casus kazanır.
+
+## 10. Fazlar
 
 Fazlar, görevleri ve bitiş ölçütleri [roadmap.tr.md](roadmap.tr.md)'de; duyuru [launch-plan.tr.md](launch-plan.tr.md)'de.

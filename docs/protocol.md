@@ -57,7 +57,7 @@ then sends `hello` again (its hello was lost, e.g. the box restarted).
 | Message | Effect |
 |---|---|
 | `{"t":"ack","phaseId":n}` | "Got it" on the role card. |
-| `{"t":"act","phaseId":n,"target":pid}` | Night pick (the task kind is implied by the role). May be changed until the night ends. |
+| `{"t":"act","phaseId":n,"target":pid}` | Vampires: night pick (the task kind is implied by the role), may be changed until the night ends. Who's the Spy: the caught spy's guess, `target` is a word index. |
 | `{"t":"vote","phaseId":n,"target":pid}` | Vote; `-1` = nobody. May be changed until the votes are revealed. |
 
 ## Error codes
@@ -81,7 +81,7 @@ Every key is always present unless marked *optional*.
   "players": [             // room members, by pid
     {"pid": 0, "name": "Ada", "avatar": "🦊", "color": 3, "online": true, "ready": true, "inGame": false}
   ],
-  "games": [{"id": "vampires", "min": 5, "max": 15}],
+  "games": [{"id": "vampires", "min": 5, "max": 15}, {"id": "spy", "min": 4, "max": 15}],
   "endsIn": 23000,         // ms left on the game's phase timer, -1 = none
   "box": {"ssid": "PartyGames-1A2B", "wifiPass": "partygames"},  // optional: admin only
   "game": {…},             // optional: a game exists (running or finished); the game's private view
@@ -147,3 +147,63 @@ Board view (`board`, public): `id`, `phase`, `phaseId`, `round`, `players`
 (roles only where public: lynched with `revealRole`, all at `end`), `acted`
 and `actors` (night: how many alive players picked, never what; role phase:
 acks), `dawn`, `vote` (without `mine`), `tally`, `winner`.
+
+## Who's the Spy (`"spy"`)
+
+Rules: [design.md §9](design.md#9-whos-the-spy-rules). 4–15 players.
+
+Start options (missing or out of range → default):
+
+| Option | Default | Range |
+|---|---|---|
+| `spyKnowsCategory` (the spy sees the category) | `true` | bool |
+| `lastGuess` (a caught spy may guess the word) | `true` | bool |
+| `rounds` (clue rounds the spy must survive) | `3` | 1–5 |
+| `clueSec` (clues and discussion) | `180` | 30–600 |
+| `voteSec` | `60` | 20–180 |
+
+Phases: `role` → `clues` → `vote` → `verdict` → `clues` (next round) … →
+`guess` → `end`. Ties go through a runoff as in Vampires. Roles: `spy`,
+`civilian`. Timers: role card ≤ 90 s, clues and vote from options, verdict 8 s,
+guess 30 s. The admin's `skip` works in every phase except `guess` and `end`.
+
+Words are sent as indexes: `secret.category` and `guess.category` index the
+category, `secret.word`, `guess.choices` and `guess.pick` the word within it.
+The phone translates them with `SPY_WORDS` in `web/src/i18n.ts` (6 categories
+of 12 words in every language), which must match `Spy::kCategories` and
+`Spy::kWordsPerCategory` in `firmware/src/games/spy.h`.
+
+The spy's guess is `{"t":"act","phaseId":n,"target":<word index>}`, accepted
+only from the spy in the `guess` phase and only for a word in `guess.choices`
+(else `bad_target`); it ends the game at once.
+
+Private view (`game`):
+
+```jsonc
+{
+  "id": "spy",
+  "phase": "clues",        // role | clues | vote | verdict | guess | end
+  "phaseId": 4,
+  "round": 1,              // clue round, 1-based
+  "rounds": 3,             // rounds the spy must survive
+  "seated": true,          // false: spectator (only id/phase/phaseId/round/rounds/seated/players/secret at end/winner)
+  "options": {"spyKnowsCategory": true, "lastGuess": true, "rounds": 3, "clueSec": 180, "voteSec": 60},
+  "players": [             // everyone in the game
+    {"pid": 0, "alive": true, "role": "civilian"}  // "role" only for me, for players who are out, and for everyone at end
+  ],
+  "role": "civilian",      // seated only: spy | civilian
+  "alive": true,           // seated only: false once voted out
+  "secret": {"category": 2, "word": 7},  // seated only (everyone at end); the spy gets {"category"} or {} (spyKnowsCategory off)
+  "acked": false, "ackCount": 3, "ackTotal": 7,  // role phase
+  "clues": {"first": 4, "order": [4, 5, 0, 1, 2]},  // clues: who speaks when, everyone still in
+  "vote": {"round": 1, "candidates": [0, 1, 2, 4, 5], "mine": -2, "cast": 2, "voters": 5},  // vote; as in Vampires
+  "tally": {"round": 1, "votes": [{"voter": 0, "target": 4}], "out": 4, "role": "civilian", "runoff": false},  // verdict; out -1 = nobody, role only when someone is out
+  "guess": {"spy": 4, "category": 2, "choices": [3, 7, 0, 11, 5, 9, 1, 6], "pick": -1},  // guess and end (if the spy got to guess); pick -1 = none
+  "winner": "civilians"    // end only: civilians | spy
+}
+```
+
+Board view (`board`, public): `id`, `phase`, `phaseId`, `round`, `rounds`,
+`players` (roles of players who are out, all at `end`), `acted`/`actors` (role
+phase: acks), `clues`, `vote` (without `mine`), `tally`, `guess`, and at `end`
+`secret` and `winner`.

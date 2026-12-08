@@ -26,7 +26,7 @@ function RoleFace({ g }: { g: GameView }) {
 }
 
 /** A grid of player tiles; `picked` is highlighted, `marks` adds small avatars (vampire allies' picks). */
-function TargetGrid({
+export function TargetGrid({
   targets,
   picked,
   onPick,
