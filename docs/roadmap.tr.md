@@ -16,7 +16,7 @@ Fazların, görevlerinin ve bitiş ölçütlerinin tek kaynağı. Tasarım ve ku
 | 3 | Dağıtım: tarayıcıdan yükleme, sürümler, README | Bitti; v0.2.0 yayında; boş kartla bitiş kontrolü açık |
 | 4 | Duyuru | Başlanmadı |
 | 5 | İsteğe bağlı eklentiler | Başlanmadı |
-| 6 | Yeni oyunlar | Casus Kim?, Kim Yapar?, Sahtekâr Kelime: kod bitti, simülatörler geçiyor; gerçek oyunlar açık; sırada yazılı cevaplı oyunlar |
+| 6 | Yeni oyunlar | Beş yeni oyun (Casus Kim?, Kim Yapar?, Sahtekâr Kelime, Kim Yazdı?, Aynı Kafa): kod bitti, simülatörler geçiyor; gerçek oyunlar açık |
 
 ## Faz 0 — Bağlantı
 
@@ -102,7 +102,8 @@ Her eklenti varsayılan kapalı, yönetici ayarlarından açılır ve pini deği
 - [x] Kim Yapar?: kurallar tasarım §10'da, bot simülatörü `native`'de
 - [ ] Arkadaşlarla tam bir gerçek Kim Yapar? oyunu
 - [x] Sahtekâr Kelime (Casus Kim?'in bir çeşidi): kurallar tasarım §11'de
-- [ ] Telefonda yazılı cevap (kutu tarafında uzunluk sınırı, temizleme, eşleştirme)
-- [ ] Kim Yazdı?: herkes bir soruyu anonim cevaplar, sonra kimin ne yazdığını tahmin eder
-- [ ] Aynı Kafa: herkes bir cevap yazar, çoğunlukla aynı cevabı yazan puan alır
+- [x] Telefonda yazılı cevap (`core/text`: kutu tarafında temizleme, uzunluk sınırı, eşleştirme anahtarı) ve yöneticinin kendi sorusu
+- [x] Kim Yazdı?: kurallar tasarım §13'te
+- [x] Aynı Kafa: kurallar tasarım §12'de
+- [ ] Her yeni oyunla arkadaşlarla tam bir gerçek oyun
 - Bekleyenler: butonlu bilgi yarışması, İki doğru bir yalan, Çiz-tahmin et (yarışma oyunları geniş ve çeşitli bir soru bankası ister)

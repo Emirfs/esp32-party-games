@@ -13,9 +13,10 @@
 ![Vampir Köylü oyunundan dört telefon ekranı: vampirin rol kartı, gecenin kurban seçimi, şafaktan sonraki tartışma ve hükümde açılan oylar](docs/media/hero.png)
 
 Kart kendi Wi-Fi ağını açar; masadaki herkes bağlanıp telefon tarayıcısından
-oynar. Şimdilik dört oyun var: 5–15 kişilik **Vampir Köylü** (Werewolf/Mafya
-tarzı), 4–15 kişilik iki kelime oyunu **Casus Kim?** ve **Sahtekâr Kelime**, ve
-3–15 kişilik hızlı oylama oyunu **Kim Yapar?**. Roller, gizli kelimeler, gece
+oynar. Şimdilik altı oyun var: 5–15 kişilik **Vampir Köylü** (Werewolf/Mafya
+tarzı); 4–15 kişilik iki kelime oyunu **Casus Kim?** ve **Sahtekâr Kelime**;
+3–15 kişilik hızlı oylama oyunu **Kim Yapar?**; ve yazılı cevaplı iki oyun,
+**Kim Yazdı?** (4–12) ile **Aynı Kafa** (3–15). Roller, gizli kelimeler, gece
 hamleleri ve oylar kutuda tutulur; kimse başkasının kartını göremez, kimsenin
 anlatıcı olması gerekmez. Arayüz İngilizce ve Türkçe.
 
@@ -80,6 +81,16 @@ Casus Kim? gibi, ama sahtekâr da bir kelime alır: benzer bir kelime (kedi ve
 kaplan). Kimseye kimin sahtekâr olduğu söylenmez, sahtekârın kendisine bile.
 İpucu verin, tuhaf kaçanı dinleyin ve oylayın. Kuralların tamamı:
 [docs/design.tr.md §11](docs/design.tr.md#11-sahtekâr-kelime-kuralları).
+
+## Aynı Kafa ve Kim Yazdı? nasıl oynanır
+
+- **Aynı Kafa:** kutu kısa bir şey ister ("Bir meyve"), herkes bir cevap yazar ve en
+  çok yazılan cevabı yazan herkes puan alır.
+  [Kurallar](docs/design.tr.md#12-aynı-kafa-kuralları).
+- **Kim Yazdı?:** herkes açık uçlu bir soruyu yazılı cevaplar, sonra isimsiz
+  cevapların her birini kimin yazdığını tahmin eder.
+  [Kurallar](docs/design.tr.md#13-kim-yazdı-kuralları).
+- İkisinde de yönetici herhangi bir turun sorusunu kendi sorusuyla değiştirebilir.
 
 ## Donanım: yalın ya da kutu
 

@@ -48,6 +48,7 @@ then sends `hello` again (its hello was lost, e.g. the box restarted).
 | `{"t":"restart"}` | admin | Reboots the box. |
 | `{"t":"start","game":"vampires","options":{…}}` | admin, lobby | Starts a game with every ready member. |
 | `{"t":"skip"}` | admin, game | Ends the current phase early where the rules allow it. |
+| `{"t":"question","phaseId":n,"text":"…"}` | admin, game | Replaces the round's question with the admin's own (Who Wrote It, Same Mind, while writing); other games answer `not_allowed`. |
 | `{"t":"end"}` | admin, game | Back to the lobby. A finished game counts in the stats, an aborted one does not. |
 
 ## Game requests
@@ -59,13 +60,20 @@ then sends `hello` again (its hello was lost, e.g. the box restarted).
 | `{"t":"ack","phaseId":n}` | "Got it" on the role card. |
 | `{"t":"act","phaseId":n,"target":pid}` | Vampires: night pick (the task kind is implied by the role), may be changed until the night ends. Who's the Spy: the caught spy's guess, `target` is a word index. |
 | `{"t":"vote","phaseId":n,"target":pid}` | Vote; `-1` = nobody. May be changed until the votes are revealed. |
+| `{"t":"answer","phaseId":n,"text":"…"}` | A typed answer (Who Wrote It, Same Mind). May be changed until the phase ends. |
+
+Typed text (`answer`, `question`) is cleaned on the box (`firmware/src/core/text.h`)
+before anyone else sees it: invalid UTF-8 is refused, control characters become
+spaces, runs of spaces collapse, the ends are trimmed and the length is capped
+per field (in characters, not bytes). Nothing left → `err` `bad_text`. A frame
+is at most 1024 bytes.
 
 ## Error codes
 
 `hello_first`, `bad_msg`, `no_profile`, `bad_name`, `bad_avatar`,
 `bad_color`, `room_full`, `not_admin`, `admin_taken`, `bad_pid`, `in_game`,
 `no_game`, `bad_game`, `too_few`, `too_many`, `bad_pass`, `late`,
-`bad_target`, `not_allowed`.
+`bad_target`, `not_allowed`, `bad_text`.
 
 ## View
 
@@ -81,7 +89,7 @@ Every key is always present unless marked *optional*.
   "players": [             // room members, by pid
     {"pid": 0, "name": "Ada", "avatar": "🦊", "color": 3, "online": true, "ready": true, "inGame": false}
   ],
-  "games": [{"id": "vampires", "min": 5, "max": 15}, {"id": "spy", "min": 4, "max": 15}, {"id": "likely", "min": 3, "max": 15}, {"id": "impostor", "min": 4, "max": 15}],
+  "games": [{"id": "vampires", "min": 5, "max": 15}, {"id": "spy", "min": 4, "max": 15}, {"id": "likely", "min": 3, "max": 15}, {"id": "impostor", "min": 4, "max": 15}, {"id": "wrote", "min": 4, "max": 12}, {"id": "same", "min": 3, "max": 15}],
   "endsIn": 23000,         // ms left on the game's phase timer, -1 = none
   "box": {"ssid": "PartyGames-1A2B", "wifiPass": "partygames"},  // optional: admin only
   "game": {…},             // optional: a game exists (running or finished); the game's private view
@@ -272,3 +280,83 @@ with these differences:
   every language), which must match `Spy::kPairs`. At `end` everyone, the board
   included, gets the civilians' side; the impostor's word is the other side.
 - `winner` at `end`: `civilians` or `impostor`.
+
+## Who Wrote It (`"wrote"`)
+
+Rules: [design.md §13](design.md#13-who-wrote-it-rules). 4–12 players.
+
+| Option | Default | Range |
+|---|---|---|
+| `rounds` | `5` | 3–10 |
+| `writeSec` | `60` | 20–180 |
+| `guessSec` | `60` | 20–180 |
+
+Phases: `write` → `guess` → `reveal` → `write` … → `end` (`write` → `reveal`
+directly with fewer than two answers). Reveal 20 s. `skip` works in every
+phase but `end`; `question` only in `write`. Answers: up to 40 characters.
+A guess is `{"t":"act","phaseId":n,"answer":k,"target":pid}`: answer `k` was
+written by `pid` (not your own answer, not yourself; may be changed until the
+phase ends). `prompt` indexes `WROTE_PROMPTS` in `web/src/i18n.ts`, which must
+match `WhoWrote::kPrompts`.
+
+Private view (`game`); the board is the same view as a spectator's:
+
+```jsonc
+{
+  "id": "wrote",
+  "phase": "guess",        // write | guess | reveal | end
+  "phaseId": 5,
+  "round": 2, "rounds": 5,
+  "prompt": 12,            // index into WROTE_PROMPTS
+  "question": "…",         // optional: the admin's own question (replaces prompt)
+  "seated": true,          // false: spectator or board, which see the same public view
+  "options": {"rounds": 5, "writeSec": 60, "guessSec": 60},  // seated only
+  "players": [{"pid": 0, "score": 3}],                       // scores are public
+  "progress": {"done": 2, "total": 6},  // write: answered; guess: finished guessing
+  "mine": "My answer",     // write, seated only: my answer, "" = none yet
+  "answers": [             // guess and reveal, in the box's shuffled order
+    {"k": 0, "text": "…", "mine": true},          // guess, seated: my own answer (no guess)
+    {"k": 1, "text": "…", "guess": 4},            // guess, seated: my guess, -1 = none
+    {"k": 2, "text": "…", "author": 3, "right": [0, 5]}  // reveal: author and who guessed right
+  ],
+  "correctMe": 2,          // reveal, seated only
+  "winners": [0]           // end only
+}
+```
+
+## Same Mind (`"same"`)
+
+Rules: [design.md §12](design.md#12-same-mind-rules). 3–15 players.
+
+| Option | Default | Range |
+|---|---|---|
+| `rounds` | `8` | 3–15 |
+| `writeSec` | `30` | 15–120 |
+
+Phases: `write` → `reveal` → `write` … → `end`. Reveal 15 s. `skip` works in
+every phase but `end`; `question` only in `write`. Answers: up to 24
+characters, matched by `text::fold()` (case, Turkish and Latin accents and
+punctuation ignored). `prompt` indexes `SAME_PROMPTS` in `web/src/i18n.ts`,
+which must match `SameMind::kPrompts`.
+
+Private view (`game`); the board is the same view as a spectator's:
+
+```jsonc
+{
+  "id": "same",
+  "phase": "reveal",       // write | reveal | end
+  "phaseId": 3,
+  "round": 2, "rounds": 8,
+  "prompt": 7,             // index into SAME_PROMPTS
+  "question": "…",         // optional: the admin's own question
+  "seated": true,
+  "options": {"rounds": 8, "writeSec": 30},
+  "players": [{"pid": 0, "score": 1}],
+  "progress": {"done": 2, "total": 6},  // write
+  "mine": "Elma",          // write, seated only
+  "groups": [              // reveal: biggest first; "answer" is the first writer's spelling
+    {"answer": "Elma", "scored": true, "players": [0, 2, 3]}
+  ],
+  "winners": [0, 2]        // end only
+}
+```

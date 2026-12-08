@@ -248,6 +248,44 @@ on by default) or nothing.
 - **No guess:** a caught impostor loses at once; the civilians win.
 - **End:** both words of the pair are revealed.
 
-## 12. Phases
+## 12. Same Mind rules
+
+(Turkish: *Aynı Kafa*; 3–15 players, no roles.)
+
+- **Question:** each round asks for one short thing ("A fruit"), from a
+  built-in bilingual list of 40, or typed by the admin (see below).
+- **Write:** everyone types an answer (up to 24 characters) without seeing the
+  others'. 30 s by default; it ends early once everyone has answered.
+- **Reveal:** equal answers are grouped, ignoring case, Turkish letters and
+  punctuation ("ELMA!" = "elma"). Everyone in the biggest group scores a point
+  (every group tied for biggest scores; a group of one never does).
+- **End:** after the set number of rounds (8 by default, 3–15) the highest
+  score wins. Answers in different languages do not match.
+
+## 13. Who Wrote It rules
+
+(Turkish: *Kim Yazdı?*; 4–12 players, no roles.)
+
+- **Question:** an open question ("The worst gift you could get"), from a
+  built-in bilingual list of 30, or typed by the admin.
+- **Write:** everyone types an answer (up to 40 characters). 60 s by default.
+- **Guess:** the box shows every answer, shuffled and without names. For each
+  answer but your own, pick who wrote it. 60 s by default; it ends early once
+  everyone has guessed everything. With fewer than two answers there is
+  nothing to guess.
+- **Reveal:** each answer with its author and who guessed right; every right
+  guess is a point.
+- **End:** after the set number of rounds (5 by default, 3–10) the highest
+  score wins.
+
+**Typed text (both games):** the box cleans everything a phone types before
+anyone else sees it: invalid text is refused, control characters and extra
+spaces are removed, and the length is capped. While writing, each phone sees
+only its own answer. **The admin's own question:** during writing the admin can
+replace the round's question with their own (up to 80 characters); the answers
+so far are dropped and the round starts over. The next round goes back to the
+built-in list.
+
+## 14. Phases
 
 Phases, tasks and exit criteria live in [roadmap.md](roadmap.md); the launch in [launch-plan.md](launch-plan.md).

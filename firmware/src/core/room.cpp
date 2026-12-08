@@ -284,7 +284,12 @@ void Room::handle(const char* clientId, const json::Value& msg, uint32_t now) {
     else err = game_->adminSkip();
   } else if (strcmp(t, "end") == 0) {
     err = onEnd(clientId);
-  } else if (strcmp(t, "ack") == 0 || strcmp(t, "act") == 0 || strcmp(t, "vote") == 0) {
+  } else if (strcmp(t, "question") == 0) {
+    if (!isAdmin(clientId)) err = "not_admin";
+    else if (!game_) err = "no_game";
+    else err = game_->onAdmin(msg);
+  } else if (strcmp(t, "ack") == 0 || strcmp(t, "act") == 0 || strcmp(t, "vote") == 0 ||
+             strcmp(t, "answer") == 0) {
     const int pid = pidOf(clientId);
     if (!game_) err = "no_game";
     else if (!hasPid(seated_, pid)) err = "not_allowed";

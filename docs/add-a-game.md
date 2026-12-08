@@ -50,6 +50,7 @@ Players are identified by **pid** (room seat 0–14). The set of seated pids is 
 | `setup(players, options)` | Check the player count (`"too_few"` / `"too_many"`), read the options from the start message, **clamping** missing or out-of-range values to defaults (never fail on options), deal roles with `host_.rng()` and enter the first phase. Return `nullptr` on success. |
 | `onAction(pid, msg)` | A phone's intent; `msg` is the whole message (`{"t":"act"\|"vote"\|"ack", "phaseId":n, ...}`). Reject anything stale or illegal with an error code from [protocol.md](protocol.md#error-codes) (`late`, `bad_msg`, `bad_target`, `not_allowed`) **without changing state**. On success record it and return `nullptr`; advance early only when that leaks nothing. |
 | `onTimer()` | The phase timer fired: end the current phase. |
+| `onAdmin(msg)` | Optional. The admin's game request (`{"t":"question", ...}`, from the admin even when not seated); the default answers `not_allowed`. Who Wrote It and Same Mind use it for the admin's own question. |
 | `adminSkip()` | The admin's "continue": end the phase early where the rules allow it, else return `"not_allowed"`. |
 | `privateView(pid, out)` | Write one JSON object with everything this pid may know and nothing more. Also called for spectators (pids not in the game). |
 | `boardView(out)` | Write one JSON object with public table information only. |

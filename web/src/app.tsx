@@ -12,6 +12,7 @@ import { Lobby } from './lobby';
 import { ProfileScreen } from './profile';
 import { LikelyScreen } from './likely';
 import { SpyScreen } from './spy';
+import { TextGameScreen } from './text';
 import type { GameView, View } from './types';
 import { type AppCtx, Ctx, type Send } from './ui';
 import { VampiresScreen } from './vampires';
@@ -45,6 +46,7 @@ function GameScreen({ g }: { g: GameView }) {
   if (g.id === 'vampires') return <VampiresScreen g={g} />;
   if (g.id === 'spy' || g.id === 'impostor') return <SpyScreen g={g} />;
   if (g.id === 'likely') return <LikelyScreen g={g} />;
+  if (g.id === 'wrote' || g.id === 'same') return <TextGameScreen g={g} />;
   return (
     <section class="card">
       <PhaseHeader g={g} />

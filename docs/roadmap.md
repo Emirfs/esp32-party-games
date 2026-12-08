@@ -16,7 +16,7 @@ before the launch (phase 4); add-ons and new games come after it.
 | 3 | Distribution: browser flasher, releases, README | Done; v0.2.0 released; exit check on a blank board open |
 | 4 | Launch | Not started |
 | 5 | Optional add-ons | Not started |
-| 6 | More games | Who's the Spy, Who's Most Likely, Impostor Word: code done, simulators pass; real games open; text-answer games next |
+| 6 | More games | Five new games (Who's the Spy, Who's Most Likely, Impostor Word, Who Wrote It, Same Mind): code done, simulators pass; real games open |
 
 ## Phase 0 — Connectivity
 
@@ -102,7 +102,8 @@ Each add-on is off by default, enabled and re-pinned from admin settings, and ha
 - [x] Who's Most Likely: rules in design §10, bot simulator in `native`
 - [ ] A full real game of Who's Most Likely with friends
 - [x] Impostor Word (a Who's the Spy variant): rules in design §11
-- [ ] Typed answers on the phone (box-side length limit, cleanup, matching)
-- [ ] Who Wrote It: everyone answers a question anonymously, then guesses who wrote what
-- [ ] Same Mind: everyone types an answer, matching the majority scores
+- [x] Typed answers on the phone (`core/text`: box-side cleanup, length limit, matching key) and the admin's own question
+- [x] Who Wrote It: rules in design §13
+- [x] Same Mind: rules in design §12
+- [ ] A full real game of each new game with friends
 - Backlog: quiz with buzzer, Two truths and a lie, Draw & guess (quiz games need a large, varied question bank)

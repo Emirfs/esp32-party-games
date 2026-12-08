@@ -48,6 +48,7 @@ telefon bunun üzerine `hello`'yu yeniden gönderir (hello'su kaybolmuştur, ör
 | `{"t":"restart"}` | yönetici | Kutuyu yeniden başlatır. |
 | `{"t":"start","game":"vampires","options":{…}}` | yönetici, lobi | Hazır olan tüm üyelerle bir oyun başlatır. |
 | `{"t":"skip"}` | yönetici, oyun | Kuralların izin verdiği yerde mevcut fazı erken bitirir. |
+| `{"t":"question","phaseId":n,"text":"…"}` | yönetici, oyun | Turun sorusunu yöneticinin kendi sorusuyla değiştirir (Kim Yazdı?, Aynı Kafa; yazma sırasında); diğer oyunlar `not_allowed` döner. |
 | `{"t":"end"}` | yönetici, oyun | Lobiye döner. Biten oyun istatistiklere sayılır, yarıda kesilen sayılmaz. |
 
 ## Oyun istekleri
@@ -59,13 +60,20 @@ telefon bunun üzerine `hello`'yu yeniden gönderir (hello'su kaybolmuştur, ör
 | `{"t":"ack","phaseId":n}` | Rol kartında "Gördüm". |
 | `{"t":"act","phaseId":n,"target":pid}` | Vampir Köylü: gece seçimi (görev türü rolden anlaşılır), gece bitene kadar değiştirilebilir. Casus Kim?: yakalanan casusun tahmini, `target` bir kelime dizinidir. |
 | `{"t":"vote","phaseId":n,"target":pid}` | Oy; `-1` = kimse. Oylar açıklanana kadar değiştirilebilir. |
+| `{"t":"answer","phaseId":n,"text":"…"}` | Yazılı cevap (Kim Yazdı?, Aynı Kafa). Faz bitene kadar değiştirilebilir. |
+
+Yazılan metin (`answer`, `question`) başka biri görmeden önce kutuda temizlenir
+(`firmware/src/core/text.h`): geçersiz UTF-8 reddedilir, kontrol karakterleri
+boşluğa dönüşür, art arda boşluklar teke iner, baştaki ve sondaki boşluklar atılır ve
+uzunluk alan başına sınırlanır (bayt değil karakter olarak). Geriye bir şey kalmazsa
+`err` `bad_text`. Bir çerçeve en çok 1024 bayttır.
 
 ## Hata kodları
 
 `hello_first`, `bad_msg`, `no_profile`, `bad_name`, `bad_avatar`,
 `bad_color`, `room_full`, `not_admin`, `admin_taken`, `bad_pid`, `in_game`,
 `no_game`, `bad_game`, `too_few`, `too_many`, `bad_pass`, `late`,
-`bad_target`, `not_allowed`.
+`bad_target`, `not_allowed`, `bad_text`.
 
 ## Görünüm
 
@@ -81,7 +89,7 @@ telefon bunun üzerine `hello`'yu yeniden gönderir (hello'su kaybolmuştur, ör
   "players": [             // room members, by pid
     {"pid": 0, "name": "Ada", "avatar": "🦊", "color": 3, "online": true, "ready": true, "inGame": false}
   ],
-  "games": [{"id": "vampires", "min": 5, "max": 15}, {"id": "spy", "min": 4, "max": 15}, {"id": "likely", "min": 3, "max": 15}, {"id": "impostor", "min": 4, "max": 15}],
+  "games": [{"id": "vampires", "min": 5, "max": 15}, {"id": "spy", "min": 4, "max": 15}, {"id": "likely", "min": 3, "max": 15}, {"id": "impostor", "min": 4, "max": 15}, {"id": "wrote", "min": 4, "max": 12}, {"id": "same", "min": 3, "max": 15}],
   "endsIn": 23000,         // ms left on the game's phase timer, -1 = none
   "box": {"ssid": "PartyGames-1A2B", "wifiPass": "partygames"},  // optional: admin only
   "game": {…},             // optional: a game exists (running or finished); the game's private view
@@ -297,3 +305,83 @@ oyuncu. Casus Kim? ile aynı oyundur (`firmware/src/games/spy.*`,
   olmalıdır. `end`'de masa dahil herkes sivillerin tarafını alır; sahtekârın
   kelimesi öbür taraftır.
 - `end`'de `winner`: `civilians` ya da `impostor`.
+
+## Kim Yazdı? (`"wrote"`)
+
+Kurallar: [design.tr.md §13](design.tr.md#13-kim-yazdı-kuralları). 4–12 oyuncu.
+
+| Ayar | Varsayılan | Aralık |
+|---|---|---|
+| `rounds` | `5` | 3–10 |
+| `writeSec` | `60` | 20–180 |
+| `guessSec` | `60` | 20–180 |
+
+Fazlar: `write` → `guess` → `reveal` → `write` … → `end` (ikiden az cevapla
+`write` → doğrudan `reveal`). Sonuç 20 sn. `skip` `end` dışındaki her fazda,
+`question` yalnızca `write`'ta çalışır. Cevaplar: en çok 40 karakter. Tahmin
+`{"t":"act","phaseId":n,"answer":k,"target":pid}` mesajıdır: `k` cevabını
+`pid` yazdı (kendi cevabın değil, kendin değil; faz bitene kadar değiştirilebilir).
+`prompt`, `web/src/i18n.ts` içindeki `WROTE_PROMPTS`'un dizinidir; bu
+`WhoWrote::kPrompts` ile aynı olmalıdır.
+
+Özel görünüm (`game`); masa görünümü bir izleyicinin görünümüyle aynıdır:
+
+```jsonc
+{
+  "id": "wrote",
+  "phase": "guess",        // write | guess | reveal | end
+  "phaseId": 5,
+  "round": 2, "rounds": 5,
+  "prompt": 12,            // index into WROTE_PROMPTS
+  "question": "…",         // optional: the admin's own question (replaces prompt)
+  "seated": true,          // false: spectator or board, which see the same public view
+  "options": {"rounds": 5, "writeSec": 60, "guessSec": 60},  // seated only
+  "players": [{"pid": 0, "score": 3}],                       // scores are public
+  "progress": {"done": 2, "total": 6},  // write: answered; guess: finished guessing
+  "mine": "My answer",     // write, seated only: my answer, "" = none yet
+  "answers": [             // guess and reveal, in the box's shuffled order
+    {"k": 0, "text": "…", "mine": true},          // guess, seated: my own answer (no guess)
+    {"k": 1, "text": "…", "guess": 4},            // guess, seated: my guess, -1 = none
+    {"k": 2, "text": "…", "author": 3, "right": [0, 5]}  // reveal: author and who guessed right
+  ],
+  "correctMe": 2,          // reveal, seated only
+  "winners": [0]           // end only
+}
+```
+
+## Aynı Kafa (`"same"`)
+
+Kurallar: [design.tr.md §12](design.tr.md#12-aynı-kafa-kuralları). 3–15 oyuncu.
+
+| Ayar | Varsayılan | Aralık |
+|---|---|---|
+| `rounds` | `8` | 3–15 |
+| `writeSec` | `30` | 15–120 |
+
+Fazlar: `write` → `reveal` → `write` … → `end`. Sonuç 15 sn. `skip` `end`
+dışındaki her fazda, `question` yalnızca `write`'ta çalışır. Cevaplar: en çok 24
+karakter, `text::fold()` ile eşleştirilir (büyük/küçük harf, Türkçe ve Latin
+aksanları ve noktalama yok sayılır). `prompt`, `web/src/i18n.ts` içindeki
+`SAME_PROMPTS`'un dizinidir; bu `SameMind::kPrompts` ile aynı olmalıdır.
+
+Özel görünüm (`game`); masa görünümü bir izleyicinin görünümüyle aynıdır:
+
+```jsonc
+{
+  "id": "same",
+  "phase": "reveal",       // write | reveal | end
+  "phaseId": 3,
+  "round": 2, "rounds": 8,
+  "prompt": 7,             // index into SAME_PROMPTS
+  "question": "…",         // optional: the admin's own question
+  "seated": true,
+  "options": {"rounds": 8, "writeSec": 30},
+  "players": [{"pid": 0, "score": 1}],
+  "progress": {"done": 2, "total": 6},  // write
+  "mine": "Elma",          // write, seated only
+  "groups": [              // reveal: biggest first; "answer" is the first writer's spelling
+    {"answer": "Elma", "scored": true, "players": [0, 2, 3]}
+  ],
+  "winners": [0, 2]        // end only
+}
+```

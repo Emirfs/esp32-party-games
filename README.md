@@ -11,9 +11,10 @@
 ![Four phone screens from a game of Vampires & Villagers: the vampire's role card, the night's victim pick, the discussion after dawn and the open vote at the verdict](docs/media/hero.png)
 
 The board opens its own Wi-Fi; everyone at the table joins it and plays in the
-phone browser. Four games so far: **Vampires & Villagers** (Werewolf/Mafia-style)
-for 5–15 players, two word games for 4–15, **Who's the Spy** and **Impostor
-Word**, and **Who's Most Likely**, a quick voting game for 3–15. Roles, secret words, night moves and
+phone browser. Six games so far: **Vampires & Villagers** (Werewolf/Mafia-style)
+for 5–15 players; two word games for 4–15, **Who's the Spy** and **Impostor
+Word**; **Who's Most Likely**, a quick voting game for 3–15; and two games of
+typed answers, **Who Wrote It** (4–12) and **Same Mind** (3–15). Roles, secret words, night moves and
 votes live on the box, so nobody can peek and nobody
 needs to be the narrator. The UI speaks English and Turkish.
 
@@ -78,6 +79,15 @@ Like Who's the Spy, but the impostor gets a word too: a similar one (cat and
 tiger), and nobody is told who the impostor is, not even the impostor. Give
 clues, listen for the one that sounds off, and vote. Full rules:
 [docs/design.md §11](docs/design.md#11-impostor-word-rules).
+
+## How to play Same Mind and Who Wrote It
+
+- **Same Mind:** the box asks for something short ("A fruit"), everyone types an
+  answer, and everyone who wrote the most common answer scores.
+  [Rules](docs/design.md#12-same-mind-rules).
+- **Who Wrote It:** everyone answers an open question in writing, then guesses
+  who wrote each of the anonymous answers. [Rules](docs/design.md#13-who-wrote-it-rules).
+- In both, the admin can swap any round's question for their own.
 
 ## Hardware: bare or box
 

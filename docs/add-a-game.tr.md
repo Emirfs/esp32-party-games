@@ -50,6 +50,7 @@ dizinleyin, `hasPid()` / `countPids()` kullanın.
 | `setup(players, options)` | Oyuncu sayısını denetler (`"too_few"` / `"too_many"`), başlatma mesajındaki ayarları okur, eksik ya da aralık dışı değerleri varsayılana **sıkıştırır** (ayar yüzünden asla hata vermez), rolleri `host_.rng()` ile dağıtır ve ilk faza girer. Başarıda `nullptr` döndürür. |
 | `onAction(pid, msg)` | Telefonun niyeti; `msg` mesajın tamamıdır (`{"t":"act"\|"vote"\|"ack", "phaseId":n, ...}`). Eskimiş ya da kurala aykırı her şeyi [protocol.tr.md](protocol.tr.md#hata-kodları) içindeki bir hata koduyla (`late`, `bad_msg`, `bad_target`, `not_allowed`) **durumu değiştirmeden** reddeder. Başarıda kaydeder ve `nullptr` döndürür; fazı erken bitirmek yalnızca hiçbir şey sızdırmıyorsa yapılır. |
 | `onTimer()` | Faz zamanlayıcısı doldu: mevcut fazı bitirir. |
+| `onAdmin(msg)` | İsteğe bağlı. Yöneticinin oyun isteği (`{"t":"question", ...}`; yönetici oyunda oturmasa bile); varsayılanı `not_allowed` döner. Kim Yazdı? ve Aynı Kafa bunu yöneticinin kendi sorusu için kullanır. |
 | `adminSkip()` | Yöneticinin "devam"ı: kuralların izin verdiği yerde fazı erken bitirir, aksi halde `"not_allowed"` döndürür. |
 | `privateView(pid, out)` | Bu pid'in bilebileceği her şeyi, fazlasını değil, tek bir JSON nesnesi olarak yazar. İzleyiciler (oyunda olmayan pid'ler) için de çağrılır. |
 | `boardView(out)` | Yalnızca herkese açık masa bilgisini tek bir JSON nesnesi olarak yazar. |

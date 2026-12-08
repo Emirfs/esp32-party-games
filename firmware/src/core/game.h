@@ -62,9 +62,17 @@ class Game {
   // Returns nullptr on success, else an error code (docs/protocol.md).
   virtual const char* setup(PlayerMask players, const json::Value& options) = 0;
 
-  // A phone's intent: msg is the whole message ({"t":"act"|"vote"|"ack", ...}).
+  // A phone's intent: msg is the whole message ({"t":"act"|"vote"|"ack"|"answer", ...}).
   // Invalid or late moves are rejected with an error code and change nothing.
   virtual const char* onAction(int pid, const json::Value& msg) = 0;
+
+  // The admin's game request ({"t":"question", ...}); the room has already
+  // checked that it comes from the admin, who need not be seated. Games
+  // without admin requests keep this default.
+  virtual const char* onAdmin(const json::Value& msg) {
+    (void)msg;
+    return "not_allowed";
+  }
 
   virtual void onTimer() = 0;
 

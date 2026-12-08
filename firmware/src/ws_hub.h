@@ -5,7 +5,7 @@
 // WebSocket endpoint /ws: binds the httpd sockets to the portable Hub/Room in
 // core/. Protocol v1 (JSON text frames) is specified in docs/protocol.md:
 //   phone -> box: hello{id} ping{c} profile ready claimAdmin transfer kick
-//                 settings restart start skip end ack act vote
+//                 settings restart start skip end question ack act vote answer
 //   box -> phone: welcome{proto} pong{c} view{seq,view} err{code} buzz{p}
 // A socket silent for 15 s is closed (a locked phone stops pinging); the next
 // hello with the same id replaces any older socket.

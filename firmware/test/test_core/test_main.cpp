@@ -11,6 +11,7 @@
 #include "core/hub.h"
 #include "core/json.h"
 #include "core/room.h"
+#include "core/text.h"
 
 namespace {
 
@@ -392,6 +393,97 @@ void test_stats_after_finished_game() {
   TEST_ASSERT_EQUAL(5, played);
 }
 
+// ---------------------------------------------------------------- text
+
+namespace {
+std::string cleaned(const char* in, size_t maxChars, size_t outSize = 64) {
+  char out[256];
+  const bool ok = text::clean(in, out, outSize, maxChars);
+  return ok ? std::string(out) : std::string("<rejected>");
+}
+std::string folded(const char* in) {
+  char out[128];
+  text::fold(in, out, sizeof out);
+  return out;
+}
+}  // namespace
+
+void test_text_clean() {
+  TEST_ASSERT_EQUAL_STRING("a b c", cleaned("  a \t b\n\nc  ", 40).c_str());
+  TEST_ASSERT_EQUAL_STRING("<rejected>", cleaned("   \t\n ", 40).c_str());
+  TEST_ASSERT_EQUAL_STRING("<rejected>", cleaned("", 40).c_str());
+  TEST_ASSERT_EQUAL_STRING("x y", cleaned("x\x01\x7Fy", 40).c_str());
+  // Cut at code points, never inside a character.
+  TEST_ASSERT_EQUAL_STRING("Köp", cleaned("Köpek", 3).c_str());
+  TEST_ASSERT_EQUAL_STRING("ab", cleaned("ab cd", 3).c_str());  // no dangling space
+  TEST_ASSERT_EQUAL_STRING("ğğ", cleaned("ğğğ", 10, 6).c_str());  // byte limit: 2 chars + NUL fit in 5
+  TEST_ASSERT_EQUAL_STRING("🦊 ok", cleaned("🦊 ok", 10).c_str());
+  // Invalid UTF-8: stray continuation, truncated sequence, overlong, surrogate.
+  TEST_ASSERT_EQUAL_STRING("<rejected>", cleaned("a\x80", 10).c_str());
+  TEST_ASSERT_EQUAL_STRING("<rejected>", cleaned("a\xC3", 10).c_str());
+  TEST_ASSERT_EQUAL_STRING("<rejected>", cleaned("\xC0\xAF", 10).c_str());
+  TEST_ASSERT_EQUAL_STRING("<rejected>", cleaned("\xED\xA0\x80", 10).c_str());
+  // The whole output buffer is NUL-filled (games save it as is).
+  char buf[16];
+  memset(buf, 'x', sizeof buf);
+  TEST_ASSERT_TRUE(text::clean("ab", buf, sizeof buf, 10));
+  for (size_t i = 2; i < sizeof buf; ++i) TEST_ASSERT_EQUAL(0, buf[i]);
+  memset(buf, 'x', sizeof buf);
+  TEST_ASSERT_FALSE(text::clean("a\x80", buf, sizeof buf, 10));
+  for (size_t i = 0; i < sizeof buf; ++i) TEST_ASSERT_EQUAL(0, buf[i]);
+}
+
+void test_text_fold() {
+  TEST_ASSERT_EQUAL_STRING("kopek", folded("  Köpek! ").c_str());
+  TEST_ASSERT_EQUAL_STRING(folded("KÖPEK").c_str(), folded("köpek").c_str());
+  TEST_ASSERT_EQUAL_STRING("istanbul", folded("İSTANBUL").c_str());
+  TEST_ASSERT_EQUAL_STRING("isik", folded("IŞIK").c_str());
+  TEST_ASSERT_EQUAL_STRING("isik", folded("ışık").c_str());
+  TEST_ASSERT_EQUAL_STRING("cag ugur", folded("Çağ, Uğur...").c_str());
+  TEST_ASSERT_EQUAL_STRING("creme brulee", folded("Crème Brûlée").c_str());
+  TEST_ASSERT_EQUAL_STRING("ice cream 2", folded("Ice-cream #2").c_str());
+  TEST_ASSERT_EQUAL_STRING("", folded("?!").c_str());
+}
+
+void test_typed_answers_and_admin_question() {
+  Box b;
+  for (int i = 1; i <= 5; ++i) {
+    b.connect(i, phoneId(i));
+    b.profile(i, ("P" + std::to_string(i)).c_str());
+  }
+  b.say(1, R"({"t":"claimAdmin"})");
+  for (int i = 1; i <= 4; ++i) b.say(i, R"({"t":"ready","on":true})");
+  b.say(1, R"({"t":"start","game":"same","options":{"rounds":3}})");
+  json::Value g = b.view(2)["game"];
+  TEST_ASSERT_EQUAL_STRING("write", g["phase"].str());
+  const std::string id = std::to_string(g["phaseId"].integer(-1));
+
+  b.say(2, R"({"t":"answer","phaseId":)" + id + R"(,"text":"  Elma  "})");
+  TEST_ASSERT_EQUAL_STRING("Elma", b.view(2)["game"]["mine"].str());
+  TEST_ASSERT_EQUAL_STRING("", b.view(3)["game"]["mine"].str());  // others' answers stay hidden
+  b.say(3, R"({"t":"answer","phaseId":)" + id + R"(,"text":"   "})");
+  TEST_ASSERT_EQUAL_STRING("bad_text", b.lastErr(3).c_str());
+  b.say(5, R"({"t":"answer","phaseId":)" + id + R"(,"text":"x"})");
+  TEST_ASSERT_EQUAL_STRING("not_allowed", b.lastErr(5).c_str());  // not in the game
+
+  b.say(2, R"({"t":"question","phaseId":)" + id + R"(,"text":"Name a colour"})");
+  TEST_ASSERT_EQUAL_STRING("not_admin", b.lastErr(2).c_str());
+  b.say(1, R"({"t":"question","phaseId":)" + id + R"(,"text":"Name a colour"})");
+  g = b.view(3)["game"];
+  TEST_ASSERT_EQUAL_STRING("Name a colour", g["question"].str());
+  TEST_ASSERT_EQUAL_STRING("", b.view(2)["game"]["mine"].str());  // the round starts over
+  b.say(1, R"({"t":"question","phaseId":)" + id + R"(,"text":"Late"})");
+  TEST_ASSERT_EQUAL_STRING("late", b.lastErr(1).c_str());
+
+  // Vampires has no admin question.
+  b.say(1, R"({"t":"end"})");
+  for (int i = 1; i <= 5; ++i) b.say(i, R"({"t":"ready","on":true})");
+  b.say(1, R"({"t":"start","game":"vampires"})");
+  const std::string vid = std::to_string(b.view(1)["game"]["phaseId"].integer(-1));
+  b.say(1, R"({"t":"question","phaseId":)" + vid + R"(,"text":"Hi"})");
+  TEST_ASSERT_EQUAL_STRING("not_allowed", b.lastErr(1).c_str());
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_json_parse_and_unescape);
@@ -408,5 +500,8 @@ int main() {
   RUN_TEST(test_power_cut_resumes_lobby_and_game);
   RUN_TEST(test_full_room_evicts_offline_members_only);
   RUN_TEST(test_stats_after_finished_game);
+  RUN_TEST(test_text_clean);
+  RUN_TEST(test_text_fold);
+  RUN_TEST(test_typed_answers_and_admin_question);
   return UNITY_END();
 }

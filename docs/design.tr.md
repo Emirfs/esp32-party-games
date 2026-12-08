@@ -235,6 +235,41 @@ varsayılan açık) ya da hiçbir şey görmez.
 - **Tahmin yok:** yakalanan sahtekâr hemen kaybeder; siviller kazanır.
 - **Bitiş:** çiftin iki kelimesi de açıklanır.
 
-## 12. Fazlar
+## 12. Aynı Kafa kuralları
+
+(İngilizce: *Same Mind*; 3–15 oyuncu, rol yok.)
+
+- **Soru:** her tur kısa bir şey ister ("Bir meyve"); 40 soruluk yerleşik iki dilli
+  listeden ya da yöneticinin yazdığı bir soru (aşağıya bakın).
+- **Yazma:** herkes diğerlerininkini görmeden bir cevap yazar (en çok 24 karakter).
+  Varsayılan 30 sn; herkes cevaplayınca erken biter.
+- **Sonuç:** aynı cevaplar gruplanır; büyük/küçük harf, Türkçe harfler ve noktalama
+  yok sayılır ("ELMA!" = "elma"). En büyük gruptaki herkes bir puan alır (en büyük
+  olmakta eşit kalan her grup puan alır; tek kişilik grup hiç puan almaz).
+- **Bitiş:** belirlenen tur sayısından sonra (varsayılan 8, 3–15) en yüksek puan
+  kazanır. Farklı dillerdeki cevaplar eşleşmez.
+
+## 13. Kim Yazdı? kuralları
+
+(İngilizce: *Who Wrote It*; 4–12 oyuncu, rol yok.)
+
+- **Soru:** açık uçlu bir soru ("Alabileceğin en kötü hediye"); 30 soruluk yerleşik
+  iki dilli listeden ya da yöneticinin yazdığı bir soru.
+- **Yazma:** herkes bir cevap yazar (en çok 40 karakter). Varsayılan 60 sn.
+- **Tahmin:** kutu tüm cevapları karışık ve isimsiz gösterir. Kendi cevabın dışındaki
+  her cevap için kimin yazdığını seç. Varsayılan 60 sn; herkes her şeyi tahmin
+  edince erken biter. İkiden az cevap varsa tahmin edilecek bir şey yoktur.
+- **Sonuç:** her cevap, yazarı ve doğru bilenlerle gösterilir; her doğru tahmin
+  bir puandır.
+- **Bitiş:** belirlenen tur sayısından sonra (varsayılan 5, 3–10) en yüksek puan kazanır.
+
+**Yazılan metin (iki oyunda da):** kutu, bir telefonun yazdığı her şeyi başka biri
+görmeden önce temizler: geçersiz metin reddedilir, kontrol karakterleri ve fazla
+boşluklar atılır, uzunluk sınırlanır. Yazma sırasında her telefon yalnızca kendi
+cevabını görür. **Yöneticinin kendi sorusu:** yazma sırasında yönetici turun
+sorusunu kendi sorusuyla değiştirebilir (en çok 80 karakter); o ana kadarki cevaplar
+silinir ve tur baştan başlar. Sonraki tur yerleşik listeye döner.
+
+## 14. Fazlar
 
 Fazlar, görevleri ve bitiş ölçütleri [roadmap.tr.md](roadmap.tr.md)'de; duyuru [launch-plan.tr.md](launch-plan.tr.md)'de.

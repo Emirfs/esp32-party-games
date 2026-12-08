@@ -114,6 +114,23 @@ export interface LikelyReveal {
   scored?: number[];
 }
 
+/** Who Wrote It: one answer while guessing (no author) or at the reveal. */
+export interface WroteAnswer {
+  k: number;
+  text: string;
+  mine?: boolean;
+  guess?: number;
+  author?: number;
+  right?: number[];
+}
+
+/** Same Mind: everyone who wrote the same answer. */
+export interface SameGroup {
+  answer: string;
+  scored: boolean;
+  players: number[];
+}
+
 /** Keys shared by the private game view and the public board. */
 export interface TableView {
   id: string;
@@ -130,13 +147,19 @@ export interface TableView {
   secret?: Secret;
   clues?: Clues;
   guess?: SpyGuess;
-  // Who's Most Likely (vote.mine is my pick; scoredMe my result at reveal)
-  mine?: number;
+  // Who's Most Likely: my pick at reveal. Who Wrote It, Same Mind: my answer while writing.
+  mine?: number | string;
   scoredMe?: boolean;
+  correctMe?: number;
   prompt?: number;
   openVotes?: boolean;
   reveal?: LikelyReveal;
   winners?: number[];
+  // Who Wrote It, Same Mind
+  question?: string;
+  progress?: { done: number; total: number };
+  answers?: WroteAnswer[];
+  groups?: SameGroup[];
 }
 
 export interface GameView extends TableView {

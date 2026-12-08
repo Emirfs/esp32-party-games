@@ -132,3 +132,51 @@ export function PhaseHeader({ g }: { g: { phase: string; round?: number } }) {
     </div>
   );
 }
+
+/**
+ * One line of typed text with a send button. The box cleans and limits what
+ * arrives (core/text.h); maxLength here only saves typing. `saved` is what the
+ * box holds now, shown as the field's starting value; without it the field
+ * empties after sending.
+ */
+export function TextAnswer({
+  saved,
+  maxLength,
+  placeholder,
+  button,
+  onSend,
+}: {
+  saved?: string;
+  maxLength: number;
+  placeholder: string;
+  button: string;
+  onSend: (text: string) => void;
+}) {
+  const [value, setValue] = useState(saved ?? '');
+  useEffect(() => setValue(saved ?? ''), [saved]);
+  const ready = value.trim().length > 0 && value.trim() !== (saved ?? '');
+  return (
+    <form
+      class="row"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!ready) return;
+        onSend(value.trim());
+        if (saved === undefined) setValue('');
+      }}
+    >
+      <input
+        class="grow"
+        value={value}
+        maxLength={maxLength}
+        placeholder={placeholder}
+        autoComplete="off"
+        enterKeyHint="send"
+        onInput={(e) => setValue(e.currentTarget.value)}
+      />
+      <button class="secondary" type="submit" disabled={!ready}>
+        {button}
+      </button>
+    </form>
+  );
+}

@@ -43,6 +43,23 @@ const OPTION_SPECS: Record<string, OptionSpec> = {
       ['voteSec', 20, 180, 10],
     ],
   },
+  wrote: {
+    defaults: { rounds: 5, writeSec: 60, guessSec: 60 },
+    flags: [],
+    numbers: [
+      ['rounds', 3, 10, 1],
+      ['writeSec', 20, 180, 10],
+      ['guessSec', 20, 180, 10],
+    ],
+  },
+  same: {
+    defaults: { rounds: 8, writeSec: 30 },
+    flags: [],
+    numbers: [
+      ['rounds', 3, 15, 1],
+      ['writeSec', 15, 120, 5],
+    ],
+  },
   likely: {
     defaults: { openVotes: false, rounds: 10, voteSec: 30 },
     flags: ['openVotes'],

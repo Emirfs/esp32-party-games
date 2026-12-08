@@ -228,6 +228,40 @@ const en = {
   impostorsWord: "The impostor's word: {word}",
   say_impostorVote: 'Time to vote. Who is the impostor?',
 
+  // Typed answers (Who Wrote It, Same Mind)
+  err_bad_text: 'Type something first.',
+  yourAnswer: 'Your answer',
+  send: 'Send',
+  answerSaved: 'Saved. You can change it until time runs out.',
+  answersIn: '{n}/{total} answered',
+  guessesIn: '{n}/{total} done',
+  ownQuestion: 'Ask your own question',
+  ownQuestionHint: 'Replaces this question; everyone answers again.',
+  ask: 'Ask',
+  phase_write: 'Question {n}',
+  phase_guess_wrote: 'Who wrote what?',
+
+  // Who Wrote It
+  game_wrote: 'Who Wrote It',
+  opt_writeSec: 'Writing (seconds)',
+  opt_guessSec: 'Guessing (seconds)',
+  wroteHint: 'Answer honestly or in disguise: the others will guess it was you.',
+  whoWroteThis: 'Who wrote this?',
+  yours: 'yours',
+  wroteBy: 'by {name}',
+  rightGuessers: 'Guessed right: {names}',
+  nobodyGuessed: 'Nobody guessed it.',
+  correctMe: 'You got {n} right this round.',
+  say_write: 'Question {n}. {question}',
+  say_guessWho: 'Now guess who wrote what.',
+
+  // Same Mind
+  game_same: 'Same Mind',
+  sameHint: 'Write what most of the table will write.',
+  sameScored: '+1 for everyone who wrote this',
+  say_sameTop: 'Most common: {answer}.',
+  say_noMatch: 'Nobody matched.',
+
   // Diagnostics (#diag)
   latency: 'Latency',
   reconnects: 'Reconnects',
@@ -484,6 +518,40 @@ const tr: Record<Key, string> = {
   impostorsWord: 'Sahtekârın kelimesi: {word}',
   say_impostorVote: 'Oylama zamanı. Sahtekâr kim?',
 
+  // Yazılı cevaplar (Kim Yazdı?, Aynı Kafa)
+  err_bad_text: 'Önce bir şey yaz.',
+  yourAnswer: 'Cevabın',
+  send: 'Gönder',
+  answerSaved: 'Kaydedildi. Süre bitene kadar değiştirebilirsin.',
+  answersIn: '{n}/{total} cevapladı',
+  guessesIn: '{n}/{total} bitirdi',
+  ownQuestion: 'Kendi sorunu sor',
+  ownQuestionHint: 'Bu sorunun yerine geçer; herkes yeniden cevaplar.',
+  ask: 'Sor',
+  phase_write: '{n}. soru',
+  phase_guess_wrote: 'Kim ne yazdı?',
+
+  // Kim Yazdı?
+  game_wrote: 'Kim Yazdı?',
+  opt_writeSec: 'Yazma (saniye)',
+  opt_guessSec: 'Tahmin (saniye)',
+  wroteHint: 'İster dürüst ol ister kendini gizle: diğerleri senin yazdığını tahmin edecek.',
+  whoWroteThis: 'Bunu kim yazdı?',
+  yours: 'senin',
+  wroteBy: 'yazan: {name}',
+  rightGuessers: 'Doğru bilenler: {names}',
+  nobodyGuessed: 'Kimse bilemedi.',
+  correctMe: 'Bu tur {n} doğru bildin.',
+  say_write: '{n}. soru. {question}',
+  say_guessWho: 'Şimdi kim ne yazdı, tahmin edin.',
+
+  // Aynı Kafa
+  game_same: 'Aynı Kafa',
+  sameHint: 'Masanın çoğunun yazacağı şeyi yaz.',
+  sameScored: 'Bunu yazan herkese +1',
+  say_sameTop: 'En çok yazılan: {answer}.',
+  say_noMatch: 'Kimse eşleşmedi.',
+
   latency: 'Gecikme',
   reconnects: 'Yeniden bağlanma',
   lastGap: 'Son kopukluk',
@@ -694,4 +762,111 @@ export const IMPOSTOR_PAIRS: Record<Lang, [string, string][]> = {
 
 export function impostorWord(pair: number, side: number): string {
   return IMPOSTOR_PAIRS[current][pair]?.[side] ?? IMPOSTOR_PAIRS.en[pair]?.[side] ?? `#${pair}`;
+}
+
+/**
+ * Who Wrote It questions: WROTE_PROMPTS[lang][index]. Same count and order in
+ * every language, matching WhoWrote::kPrompts in firmware/src/games/wrote.h.
+ */
+export const WROTE_PROMPTS: Record<Lang, string[]> = {
+  en: [
+    'Describe your perfect weekend.',
+    'The worst gift you could get.',
+    'A talent you wish you had.',
+    'What would you do with a million?',
+    'A rule you would add to every school.',
+    'The best pizza topping, and why.',
+    'Your superpower of choice.',
+    'A good name for a goldfish.',
+    'What would you say to an alien?',
+    'The title of your autobiography.',
+    "Something you'd never eat.",
+    'Your dream job as a child.',
+    'A new holiday and how to celebrate it.',
+    'The worst thing to say on a first date.',
+    "What's in your fridge right now?",
+    'A slogan for this party.',
+    'Your morning in five words.',
+    'A terrible idea for a restaurant.',
+    'What would your pet say about you?',
+    'The best way to spend a rainy day.',
+    'A song that describes your week.',
+    "Something you're secretly proud of.",
+    'A better name for Monday.',
+    'The perfect sandwich.',
+    "Three things you'd take to a desert island.",
+    'A film you could watch forever.',
+    'Your excuse for being late.',
+    'A strange thing you believe.',
+    'The best advice you ever got.',
+    "Something you'd invent.",
+  ],
+  tr: [
+    'Mükemmel hafta sonunu anlat.',
+    'Alabileceğin en kötü hediye.',
+    'Keşke sahip olsaydım dediğin bir yetenek.',
+    'Bir milyonla ne yapardın?',
+    'Her okula ekleyeceğin bir kural.',
+    'En iyi pizza malzemesi ve nedeni.',
+    'Seçtiğin süper güç.',
+    'Bir japon balığına güzel bir isim.',
+    'Bir uzaylıya ne söylerdin?',
+    'Otobiyografinin adı.',
+    'Asla yemeyeceğin bir şey.',
+    'Çocukken hayalindeki meslek.',
+    'Yeni bir bayram ve nasıl kutlanacağı.',
+    'İlk buluşmada söylenebilecek en kötü şey.',
+    'Şu an buzdolabında ne var?',
+    'Bu parti için bir slogan.',
+    'Sabahın beş kelimeyle.',
+    'Bir restoran için berbat bir fikir.',
+    'Evcil hayvanın senin hakkında ne derdi?',
+    'Yağmurlu bir günü geçirmenin en iyi yolu.',
+    'Haftanı anlatan bir şarkı.',
+    'Gizlice gurur duyduğun bir şey.',
+    'Pazartesi için daha iyi bir isim.',
+    'Mükemmel sandviç.',
+    'Issız bir adaya götüreceğin üç şey.',
+    'Sonsuza kadar izleyebileceğin bir film.',
+    'Geç kalma bahanen.',
+    'İnandığın tuhaf bir şey.',
+    'Aldığın en iyi tavsiye.',
+    'İcat edeceğin bir şey.',
+  ],
+};
+
+export function wrotePrompt(index: number): string {
+  return WROTE_PROMPTS[current][index] ?? WROTE_PROMPTS.en[index] ?? `#${index}`;
+}
+
+/**
+ * Same Mind questions: SAME_PROMPTS[lang][index]. Same count and order in
+ * every language, matching SameMind::kPrompts in firmware/src/games/same.h.
+ * Each asks for one short thing, so answers can match.
+ */
+export const SAME_PROMPTS: Record<Lang, string[]> = {
+  en: [
+    'A fruit', 'A colour', 'Something in a fridge', 'A big city', 'An animal with four legs',
+    'A breakfast food', 'Something you take to the beach', 'A sport', 'A board game', 'A vegetable',
+    'A school subject', 'Something yellow', 'A job', 'A pizza topping', 'Something cold',
+    'A musical instrument', 'Something in a bathroom', 'A planet', 'A drink', 'A dessert',
+    'A month', 'Something with wheels', 'A body part', 'Something that flies', 'A flower',
+    'A country in Europe', 'A kitchen tool', 'Something round', 'Something sweet', 'A number from 1 to 10',
+    'A sea animal', 'Something in a park', 'A feeling', 'Something you do in the morning', 'A toy',
+    'A holiday place', 'Something in a classroom', 'A tree', 'A shape', 'Something you wear on your head',
+  ],
+  tr: [
+    'Bir meyve', 'Bir renk', 'Buzdolabında bulunan bir şey', 'Büyük bir şehir', 'Dört ayaklı bir hayvan',
+    'Bir kahvaltılık', 'Plaja götürülen bir şey', 'Bir spor', 'Bir masa oyunu', 'Bir sebze',
+    'Bir okul dersi', 'Sarı bir şey', 'Bir meslek', 'Bir pizza malzemesi', 'Soğuk bir şey',
+    'Bir müzik aleti', 'Banyoda bulunan bir şey', 'Bir gezegen', 'Bir içecek', 'Bir tatlı',
+    'Bir ay', 'Tekerlekli bir şey', 'Bir vücut parçası', 'Uçan bir şey', 'Bir çiçek',
+    'Avrupa’da bir ülke', 'Bir mutfak aleti', 'Yuvarlak bir şey', 'Tatlı bir şey', '1 ile 10 arası bir sayı',
+    'Bir deniz hayvanı', 'Parkta bulunan bir şey', 'Bir duygu', 'Sabah yaptığın bir şey', 'Bir oyuncak',
+    'Bir tatil yeri', 'Sınıfta bulunan bir şey', 'Bir ağaç', 'Bir şekil', 'Başa giyilen bir şey',
+  ],
+};
+
+export function samePrompt(index: number): string {
+  return SAME_PROMPTS[current][index] ?? SAME_PROMPTS.en[index] ?? `#${index}`;
 }

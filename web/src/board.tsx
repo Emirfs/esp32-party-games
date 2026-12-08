@@ -3,10 +3,14 @@
 import { canSpeak } from './device';
 import { impostorWord, likelyPrompt, spyWord, t, tOr } from './i18n';
 import { LikelyBody, revealLine, winnersLine } from './likely';
+import { questionText, sameRevealLine, TextGameBody } from './text';
 import type { BoardView, Clues, Dawn, Seat, Secret, SpyGuess, Tally, View } from './types';
 import { nameOf, PhaseHeader, roleName, useApp, Who } from './ui';
 
 export { PhaseHeader };
+
+/** Games scored in points, with no roles or seats to list. */
+const SCORE_GAMES = ['likely', 'wrote', 'same'];
 
 export function DawnSummary({ dawn }: { dawn?: Dawn }) {
   const { view } = useApp();
@@ -171,12 +175,13 @@ export function SeatList({ seats, hideLiving, game }: { seats?: Seat[]; hideLivi
 }
 
 export function Board({ board }: { board: BoardView }) {
+  const scoreGame = SCORE_GAMES.includes(board.id);
   const { narrate, setNarrate } = useApp();
   const actors = board.actors ?? 0;
   return (
     <div class="stack">
       <section class="card stack">
-        <PhaseHeader g={board} />
+        <PhaseHeader g={board.id === 'wrote' && board.phase === 'guess' ? { ...board, phase: 'guess_wrote' } : board} />
         {(board.phase === 'role' || board.phase === 'night') && actors > 0 && (
           <p class="muted">{t(board.phase === 'role' ? 'ackCount' : 'chose', { n: board.acted ?? 0, total: actors })}</p>
         )}
@@ -195,16 +200,17 @@ export function Board({ board }: { board: BoardView }) {
       </section>
       {(board.phase === 'dawn' || board.phase === 'discussion') && <DawnSummary dawn={board.dawn} />}
       {board.id === 'likely' && <LikelyBody g={{ ...board, seated: false }} />}
+      {scoreGame && board.id !== 'likely' && <TextGameBody g={{ ...board, seated: false }} />}
       {board.phase === 'clues' && <ClueOrder clues={board.clues} />}
       {board.phase === 'verdict' && <TallyView tally={board.tally} game={board.id} />}
-      {board.phase === 'guess' && <GuessWait guess={board.guess} />}
-      {board.phase === 'end' && (
+      {board.phase === 'guess' && !scoreGame && <GuessWait guess={board.guess} />}
+      {board.phase === 'end' && !scoreGame && (
         <>
           <Winner winner={board.winner} />
           <SpyReveal secret={board.secret} guess={board.guess} />
         </>
       )}
-      {board.id !== 'likely' && (
+      {!scoreGame && (
         <section class="card">
           <SeatList seats={board.players} game={board.id} />
         </section>
@@ -233,13 +239,16 @@ export function narration(board: BoardView, view: View): string | null {
     case 'verdict':
       return board.tally ? verdictLines(board.tally, board.id, view).join(' ') : null;
     case 'guess':
-      return t('say_guess');
+      return t(board.id === 'wrote' ? 'say_guessWho' : 'say_guess');
+    case 'write':
+      return t('say_write', { n: board.round ?? 1, question: questionText({ ...board, seated: false }) });
     case 'ask':
       return board.prompt !== undefined ? t('say_ask', { n: board.round ?? 1, prompt: likelyPrompt(board.prompt) }) : null;
     case 'reveal':
+      if (board.id === 'same') return sameRevealLine({ ...board, seated: false });
       return board.reveal ? revealLine(board.reveal, view) : null;
     case 'end': {
-      if (board.id === 'likely') return winnersLine(board.winners, view);
+      if (SCORE_GAMES.includes(board.id)) return winnersLine(board.winners, view);
       const win = board.winner ? tOr(`win_${board.winner}`, '') : '';
       const secret = board.secret;
       const word =
