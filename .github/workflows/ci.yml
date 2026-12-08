@@ -142,9 +142,19 @@ jobs:
           name: ESP32 Party Games ${{ needs.firmware.outputs.version }}
           generate_release_notes: true
           prerelease: ${{ contains(github.ref_name, '-') }}
+          # Only the merged image: the app-only firmware.bin boots nothing when
+          # written at 0x0, which is what everyone does with a release file.
+          # It stays in the workflow artifact for developers.
+          body: |
+            **Flash from the browser:** https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/ (Chrome or Edge, USB cable, any ESP32-S3 with at least 8 MB flash).
+
+            **Or with esptool:** `${{ needs.firmware.outputs.image }}` is a merged image (bootloader, partition table and app) written at offset `0x0`:
+
+            ```sh
+            esptool.py --chip esp32s3 write_flash 0x0 ${{ needs.firmware.outputs.image }}
+            ```
           files: |
             out/${{ needs.firmware.outputs.image }}
-            out/firmware.bin
 
   pages:
     name: Browser flasher (GitHub Pages)
