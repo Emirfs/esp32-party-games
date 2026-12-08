@@ -10,6 +10,7 @@ import { Diag } from './diag';
 import { type Lang, lang, setLang, t, tOr } from './i18n';
 import { Lobby } from './lobby';
 import { ProfileScreen } from './profile';
+import { LikelyScreen } from './likely';
 import { SpyScreen } from './spy';
 import type { GameView, View } from './types';
 import { type AppCtx, Ctx, type Send } from './ui';
@@ -43,6 +44,7 @@ function normalize(v: Partial<View>): View {
 function GameScreen({ g }: { g: GameView }) {
   if (g.id === 'vampires') return <VampiresScreen g={g} />;
   if (g.id === 'spy') return <SpyScreen g={g} />;
+  if (g.id === 'likely') return <LikelyScreen g={g} />;
   return (
     <section class="card">
       <PhaseHeader g={g} />

@@ -11,9 +11,10 @@
 ![Four phone screens from a game of Vampires & Villagers: the vampire's role card, the night's victim pick, the discussion after dawn and the open vote at the verdict](docs/media/hero.png)
 
 The board opens its own Wi-Fi; everyone at the table joins it and plays in the
-phone browser. Two games so far: **Vampires & Villagers** (Werewolf/Mafia-style)
-for 5–15 players and **Who's the Spy**, a word game for 4–15. Roles, secret
-words, night moves and votes live on the box, so nobody can peek and nobody
+phone browser. Three games so far: **Vampires & Villagers** (Werewolf/Mafia-style)
+for 5–15 players, **Who's the Spy**, a word game for 4–15, and **Who's Most
+Likely**, a quick voting game for 3–15. Roles, secret words, night moves and
+votes live on the box, so nobody can peek and nobody
 needs to be the narrator. The UI speaks English and Turkish.
 
 ## Quick start (2 minutes)
@@ -62,6 +63,14 @@ Full rules: [docs/design.md §8](docs/design.md#8-vampires--villagers-rules).
   or when only two players are left.
 
 Full rules: [docs/design.md §9](docs/design.md#9-whos-the-spy-rules).
+
+## How to play Who's Most Likely
+
+Each round a question appears ("Who is most likely to become famous?") and
+everyone secretly picks a player. The votes are revealed together; everyone who
+picked the most-voted player scores a point. Votes are anonymous by default, so
+the scores stay hidden until the end. Full rules:
+[docs/design.md §10](docs/design.md#10-whos-most-likely-rules).
 
 ## Hardware: bare or box
 

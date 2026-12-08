@@ -204,6 +204,23 @@ varsayılan açık) ya da hiçbir şey görmez.
   belirlenen tur sayısı boyunca (varsayılan 3, 1–5) hayatta kalırsa ya da yalnızca
   iki oyuncu kalırsa casus kazanır.
 
-## 10. Fazlar
+## 10. Kim Yapar? kuralları
+
+(İngilizce: *Who's Most Likely*; 3–15 kişilik, rolsüz, hafif bir oylama oyunu.)
+
+- **Soru:** her turda kutu yerleşik iki dilli listeden bu oyunda henüz sorulmamış
+  bir soru seçer ("Kim bir gün ünlü olur?").
+- **Oylama:** herkes gizlice bir oyuncu seçer (kendini de seçebilir). Varsayılan
+  30 sn; herkes oy verince oylar hemen açılır.
+- **Sonuçlar:** her oyuncunun aldığı oy ve en çok oyu alan(lar). En çok oy alan
+  bir oyuncuyu seçen herkes (eşitlik dahil) bir puan alır: oyun masanın nabzını
+  tutmayı ödüllendirir.
+- **Varsayılan olarak anonim:** kimse kimin kime oy verdiğini görmez; herkese açık
+  bir "+1" bunu ele vereceği için her telefon oyun sonuna kadar yalnızca kendi
+  puanını görür. "Kimin kime oy verdiği görünsün" ayarıyla tüm oylar ve puanlar açıktır.
+- **Bitiş:** belirlenen tur sayısından sonra (varsayılan 10, 3–20) puanlar açıklanır;
+  en yüksek puan kazanır (eşitlikte kazanç paylaşılır, 0 puanla kimse kazanmaz).
+
+## 11. Fazlar
 
 Fazlar, görevleri ve bitiş ölçütleri [roadmap.tr.md](roadmap.tr.md)'de; duyuru [launch-plan.tr.md](launch-plan.tr.md)'de.

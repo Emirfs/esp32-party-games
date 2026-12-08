@@ -33,8 +33,11 @@ export interface BoxInfo {
 
 export interface Seat {
   pid: number;
-  alive: boolean;
+  /** Vampires, Who's the Spy. */
+  alive?: boolean;
   role?: string;
+  /** Who's Most Likely: present only where the view may show it. */
+  score?: number;
 }
 
 export interface Dawn {
@@ -100,6 +103,14 @@ export interface SpyGuess {
   pick: number;
 }
 
+export interface LikelyReveal {
+  counts: { pid: number; n: number }[];
+  top: number[];
+  /** Only with open votes. */
+  votes?: { voter: number; target: number }[];
+  scored?: number[];
+}
+
 /** Keys shared by the private game view and the public board. */
 export interface TableView {
   id: string;
@@ -116,6 +127,13 @@ export interface TableView {
   secret?: Secret;
   clues?: Clues;
   guess?: SpyGuess;
+  // Who's Most Likely (vote.mine is my pick; scoredMe my result at reveal)
+  mine?: number;
+  scoredMe?: boolean;
+  prompt?: number;
+  openVotes?: boolean;
+  reveal?: LikelyReveal;
+  winners?: number[];
 }
 
 export interface GameView extends TableView {

@@ -3,7 +3,7 @@ idf_component_register(
        "nvs_store.cpp" "boot_button.cpp"
        # Portable game logic (also built by the native/host envs in platformio.ini).
        "core/json.cpp" "core/room.cpp" "core/hub.cpp"
-       "games/registry.cpp" "games/vampires.cpp" "games/spy.cpp"
+       "games/registry.cpp" "games/vampires.cpp" "games/spy.cpp" "games/likely.cpp"
   INCLUDE_DIRS "."
   PRIV_REQUIRES esp_wifi esp_netif esp_event esp_http_server esp_timer esp_app_format
                 esp_driver_gpio nvs_flash lwip

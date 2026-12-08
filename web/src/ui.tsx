@@ -121,3 +121,14 @@ export function Hold({ label, children, class: cls }: { label: string; children:
 export function PhaseTitle({ phase, round }: { phase: string; round?: number }) {
   return <>{tOr(`phase_${phase}`, phase, { n: round ?? 1 })}</>;
 }
+
+export function PhaseHeader({ g }: { g: { phase: string; round?: number } }) {
+  return (
+    <div class="phase-bar">
+      <h2>
+        <PhaseTitle phase={g.phase} round={g.round} />
+      </h2>
+      <Countdown />
+    </div>
+  );
+}

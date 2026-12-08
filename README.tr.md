@@ -13,8 +13,9 @@
 ![Vampir Köylü oyunundan dört telefon ekranı: vampirin rol kartı, gecenin kurban seçimi, şafaktan sonraki tartışma ve hükümde açılan oylar](docs/media/hero.png)
 
 Kart kendi Wi-Fi ağını açar; masadaki herkes bağlanıp telefon tarayıcısından
-oynar. Şimdilik iki oyun var: 5–15 kişilik **Vampir Köylü** (Werewolf/Mafya
-tarzı) ve 4–15 kişilik kelime oyunu **Casus Kim?**. Roller, gizli kelimeler, gece
+oynar. Şimdilik üç oyun var: 5–15 kişilik **Vampir Köylü** (Werewolf/Mafya
+tarzı), 4–15 kişilik kelime oyunu **Casus Kim?** ve 3–15 kişilik hızlı oylama
+oyunu **Kim Yapar?**. Roller, gizli kelimeler, gece
 hamleleri ve oylar kutuda tutulur; kimse başkasının kartını göremez, kimsenin
 anlatıcı olması gerekmez. Arayüz İngilizce ve Türkçe.
 
@@ -65,6 +66,13 @@ Kuralların tamamı: [docs/design.tr.md §8](docs/design.tr.md#8-vampir-köylü-
   ya da yalnızca iki oyuncu kalırsa kazanır.
 
 Kuralların tamamı: [docs/design.tr.md §9](docs/design.tr.md#9-casus-kim-kuralları).
+
+## Kim Yapar? nasıl oynanır
+
+Her turda bir soru çıkar ("Kim bir gün ünlü olur?") ve herkes gizlice bir oyuncu
+seçer. Oylar birlikte açılır; en çok oyu alan oyuncuyu seçen herkes bir puan alır.
+Oylar varsayılan olarak anonimdir, bu yüzden puanlar oyun sonuna kadar gizli kalır.
+Kuralların tamamı: [docs/design.tr.md §10](docs/design.tr.md#10-kim-yapar-kuralları).
 
 ## Donanım: yalın ya da kutu
 

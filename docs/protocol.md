@@ -81,7 +81,7 @@ Every key is always present unless marked *optional*.
   "players": [             // room members, by pid
     {"pid": 0, "name": "Ada", "avatar": "🦊", "color": 3, "online": true, "ready": true, "inGame": false}
   ],
-  "games": [{"id": "vampires", "min": 5, "max": 15}, {"id": "spy", "min": 4, "max": 15}],
+  "games": [{"id": "vampires", "min": 5, "max": 15}, {"id": "spy", "min": 4, "max": 15}, {"id": "likely", "min": 3, "max": 15}],
   "endsIn": 23000,         // ms left on the game's phase timer, -1 = none
   "box": {"ssid": "PartyGames-1A2B", "wifiPass": "partygames"},  // optional: admin only
   "game": {…},             // optional: a game exists (running or finished); the game's private view
@@ -207,3 +207,51 @@ Board view (`board`, public): `id`, `phase`, `phaseId`, `round`, `rounds`,
 `players` (roles of players who are out, all at `end`), `acted`/`actors` (role
 phase: acks), `clues`, `vote` (without `mine`), `tally`, `guess`, and at `end`
 `secret` and `winner`.
+
+## Who's Most Likely (`"likely"`)
+
+Rules: [design.md §10](design.md#10-whos-most-likely-rules). 3–15 players.
+
+Start options (missing or out of range → default):
+
+| Option | Default | Range |
+|---|---|---|
+| `openVotes` (show who voted for whom, and scores during the game) | `false` | bool |
+| `rounds` | `10` | 3–20 |
+| `voteSec` | `30` | 10–120 |
+
+Phases: `ask` → `reveal` → `ask` … → `end`. Timers: ask from options, reveal
+12 s. The admin's `skip` works in `ask` and `reveal`. There are no roles and no
+role card. A vote is `{"t":"vote","phaseId":n,"target":pid}` for any player in
+the game (yourself included) and may be changed until everyone has voted; `ack`
+and `act` get `not_allowed`.
+
+`prompt` indexes `LIKELY_PROMPTS` in `web/src/i18n.ts` (same count and order in
+every language), which must match `Likely::kPrompts` in
+`firmware/src/games/likely.h`.
+
+Private view (`game`); the board is the same view as a spectator's:
+
+```jsonc
+{
+  "id": "likely",
+  "phase": "ask",          // ask | reveal | end
+  "phaseId": 3,
+  "round": 2,              // question number, 1-based
+  "rounds": 10,
+  "prompt": 17,            // question index into LIKELY_PROMPTS
+  "openVotes": false,
+  "seated": true,          // false: spectator or board, which see the same public view
+  "options": {"openVotes": false, "rounds": 10, "voteSec": 30},  // seated only
+  "players": [{"pid": 0, "score": 1}, {"pid": 1}],  // "score": only mine, unless openVotes or at end
+  "vote": {"mine": -1, "cast": 2, "voters": 5},     // ask; mine (seated only) -1 = not voted
+  "reveal": {                                       // reveal
+    "counts": [{"pid": 1, "n": 3}],                 // players with at least one vote
+    "top": [1],                                     // most-voted; empty if nobody voted
+    "votes": [{"voter": 0, "target": 1}],           // openVotes only
+    "scored": [0, 2]                                // openVotes only: who scored this round
+  },
+  "mine": 1, "scoredMe": true,                      // reveal, seated only: my vote and whether it scored
+  "winners": [0, 2]                                 // end only: highest score; empty if nobody scored
+}
+```

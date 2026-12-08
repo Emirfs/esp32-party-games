@@ -34,6 +34,14 @@ const OPTION_SPECS: Record<string, OptionSpec> = {
       ['voteSec', 20, 180, 10],
     ],
   },
+  likely: {
+    defaults: { openVotes: false, rounds: 10, voteSec: 30 },
+    flags: ['openVotes'],
+    numbers: [
+      ['rounds', 3, 20, 1],
+      ['voteSec', 10, 120, 5],
+    ],
+  },
 };
 
 export type AllOptions = Record<string, GameOptions>;

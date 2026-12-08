@@ -81,7 +81,7 @@ telefon bunun üzerine `hello`'yu yeniden gönderir (hello'su kaybolmuştur, ör
   "players": [             // room members, by pid
     {"pid": 0, "name": "Ada", "avatar": "🦊", "color": 3, "online": true, "ready": true, "inGame": false}
   ],
-  "games": [{"id": "vampires", "min": 5, "max": 15}, {"id": "spy", "min": 4, "max": 15}],
+  "games": [{"id": "vampires", "min": 5, "max": 15}, {"id": "spy", "min": 4, "max": 15}, {"id": "likely", "min": 3, "max": 15}],
   "endsIn": 23000,         // ms left on the game's phase timer, -1 = none
   "box": {"ssid": "PartyGames-1A2B", "wifiPass": "partygames"},  // optional: admin only
   "game": {…},             // optional: a game exists (running or finished); the game's private view
@@ -231,3 +231,51 @@ Masa görünümü (`board`, herkese açık): `id`, `phase`, `phaseId`, `round`,
 `rounds`, `players` (elenenlerin rolleri, `end`'de hepsi), `acted`/`actors`
 (rol fazı: onaylar), `clues`, `vote` (`mine` olmadan), `tally`, `guess`, ve
 `end`'de `secret` ile `winner`.
+
+## Kim Yapar? (`"likely"`)
+
+Kurallar: [design.tr.md §10](design.tr.md#10-kim-yapar-kuralları). 3–15 oyuncu.
+
+Başlatma ayarları (eksik ya da aralık dışı → varsayılan):
+
+| Ayar | Varsayılan | Aralık |
+|---|---|---|
+| `openVotes` (kimin kime oy verdiği ve oyun sırasında puanlar görünür) | `false` | bool |
+| `rounds` | `10` | 3–20 |
+| `voteSec` | `30` | 10–120 |
+
+Fazlar: `ask` → `reveal` → `ask` … → `end`. Süreler: soru ayardan, sonuçlar
+12 sn. Yöneticinin `skip`'i `ask` ve `reveal`'da çalışır. Rol ve rol kartı
+yoktur. Oy `{"t":"vote","phaseId":n,"target":pid}` mesajıdır; oyundaki herhangi
+bir oyuncu (kendin dahil) seçilebilir ve herkes oy verene kadar değiştirilebilir;
+`ack` ve `act` `not_allowed` alır.
+
+`prompt`, `web/src/i18n.ts` içindeki `LIKELY_PROMPTS`'un dizinidir (her dilde
+aynı sayı ve sıra); bu `firmware/src/games/likely.h` içindeki `Likely::kPrompts`
+ile aynı olmalıdır.
+
+Özel görünüm (`game`); masa görünümü bir izleyicinin görünümüyle aynıdır:
+
+```jsonc
+{
+  "id": "likely",
+  "phase": "ask",          // ask | reveal | end
+  "phaseId": 3,
+  "round": 2,              // question number, 1-based
+  "rounds": 10,
+  "prompt": 17,            // question index into LIKELY_PROMPTS
+  "openVotes": false,
+  "seated": true,          // false: spectator or board, which see the same public view
+  "options": {"openVotes": false, "rounds": 10, "voteSec": 30},  // seated only
+  "players": [{"pid": 0, "score": 1}, {"pid": 1}],  // "score": only mine, unless openVotes or at end
+  "vote": {"mine": -1, "cast": 2, "voters": 5},     // ask; mine (seated only) -1 = not voted
+  "reveal": {                                       // reveal
+    "counts": [{"pid": 1, "n": 3}],                 // players with at least one vote
+    "top": [1],                                     // most-voted; empty if nobody voted
+    "votes": [{"voter": 0, "target": 1}],           // openVotes only
+    "scored": [0, 2]                                // openVotes only: who scored this round
+  },
+  "mine": 1, "scoredMe": true,                      // reveal, seated only: my vote and whether it scored
+  "winners": [0, 2]                                 // end only: highest score; empty if nobody scored
+}
+```

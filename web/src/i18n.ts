@@ -195,6 +195,26 @@ const en = {
   say_spyVote: 'Time to vote. Who is the spy?',
   say_guess: 'The spy was caught! Now they may guess the word.',
 
+  // Who's Most Likely
+  game_likely: "Who's Most Likely",
+  opt_openVotes: 'Show who voted for whom',
+  phase_ask: 'Question {n}',
+  phase_reveal: 'Results',
+  likelyHint: 'Pick a player. Votes stay secret until everyone has voted.',
+  likelyHintOpen: 'Pick a player. Everyone will see who voted for whom.',
+  mostVotes: 'Most votes: {names}',
+  youScored: '+1: you picked the same as the table.',
+  youMissed: 'No point this round.',
+  scored: 'Scored this round',
+  scores: 'Scores',
+  yourScore: 'Your score: {n}',
+  scoresAtEnd: 'Everyone else’s scores are revealed at the end.',
+  winnerIs: 'Winner: {names}!',
+  winnersAre: 'Winners: {names}!',
+  noWinner: 'Nobody scored a point.',
+  points: '{n} pt',
+  say_ask: 'Question {n}. {prompt}',
+
   // Diagnostics (#diag)
   latency: 'Latency',
   reconnects: 'Reconnects',
@@ -418,6 +438,26 @@ const tr: Record<Key, string> = {
   say_spyVote: 'Oylama zamanı. Casus kim?',
   say_guess: 'Casus yakalandı! Şimdi kelimeyi tahmin edebilir.',
 
+  // Kim Yapar?
+  game_likely: 'Kim Yapar?',
+  opt_openVotes: 'Kimin kime oy verdiği görünsün',
+  phase_ask: '{n}. soru',
+  phase_reveal: 'Sonuçlar',
+  likelyHint: 'Bir oyuncu seç. Herkes oy verene kadar oylar gizli kalır.',
+  likelyHintOpen: 'Bir oyuncu seç. Kimin kime oy verdiğini herkes görecek.',
+  mostVotes: 'En çok oy: {names}',
+  youScored: '+1: masayla aynı kişiyi seçtin.',
+  youMissed: 'Bu tur puan yok.',
+  scored: 'Bu tur puan alanlar',
+  scores: 'Puanlar',
+  yourScore: 'Puanın: {n}',
+  scoresAtEnd: 'Diğerlerinin puanları oyun sonunda açıklanır.',
+  winnerIs: 'Kazanan: {names}!',
+  winnersAre: 'Kazananlar: {names}!',
+  noWinner: 'Kimse puan alamadı.',
+  points: '{n} puan',
+  say_ask: '{n}. soru. {prompt}',
+
   latency: 'Gecikme',
   reconnects: 'Yeniden bağlanma',
   lastGap: 'Son kopukluk',
@@ -520,4 +560,80 @@ export function spyCategory(category: number): string {
 
 export function spyWord(category: number, word: number): string {
   return SPY_WORDS[current][category]?.words[word] ?? SPY_WORDS.en[category]?.words[word] ?? `#${word}`;
+}
+
+/**
+ * Who's Most Likely questions: LIKELY_PROMPTS[lang][index]. The box only sends
+ * the index, so every language has the same count in the same order, matching
+ * Likely::kPrompts in firmware/src/games/likely.h (at most 32).
+ */
+export const LIKELY_PROMPTS: Record<Lang, string[]> = {
+  en: [
+    'Who is most likely to become famous?',
+    'Who is most likely to forget their own birthday?',
+    'Who is most likely to survive on a desert island?',
+    'Who is most likely to laugh at the worst possible moment?',
+    'Who is most likely to get lost with the map open?',
+    'Who is most likely to eat the last slice without asking?',
+    'Who is most likely to adopt ten cats?',
+    'Who is most likely to become a millionaire?',
+    'Who is most likely to cry at a cartoon?',
+    'Who is most likely to start their own business?',
+    'Who is most likely to fall asleep at a party?',
+    'Who is most likely to win a cooking contest?',
+    'Who is most likely to talk their way out of a fine?',
+    'Who is most likely to go viral online?',
+    'Who is most likely to move to another country?',
+    'Who is most likely to be late to their own wedding?',
+    "Who is most likely to remember everyone's birthday?",
+    'Who is most likely to sing karaoke all night?',
+    'Who is most likely to run a marathon?',
+    'Who is most likely to lose their phone today?',
+    'Who is most likely to write a book?',
+    'Who is most likely to make friends with a stranger on the bus?',
+    'Who is most likely to plan the perfect holiday?',
+    'Who is most likely to laugh at their own jokes?',
+    'Who is most likely to become a teacher?',
+    'Who is most likely to try any food once?',
+    'Who is most likely to win a staring contest?',
+    'Who is most likely to keep a secret forever?',
+    'Who is most likely to talk to plants?',
+    'Who is most likely to become an astronaut?',
+  ],
+  tr: [
+    'Kim bir gün ünlü olur?',
+    'Kim kendi doğum gününü unutur?',
+    'Kim ıssız bir adada hayatta kalır?',
+    'Kim en olmadık anda gülmeye başlar?',
+    'Kim harita açıkken bile kaybolur?',
+    'Kim son dilimi sormadan yer?',
+    'Kim on kedi sahiplenir?',
+    'Kim milyoner olur?',
+    'Kim çizgi film izlerken ağlar?',
+    'Kim kendi işini kurar?',
+    'Kim partide uyuyakalır?',
+    'Kim yemek yarışması kazanır?',
+    'Kim ceza yemekten lafla kurtulur?',
+    'Kim internette bir anda ünlenir?',
+    'Kim başka bir ülkeye taşınır?',
+    'Kim kendi düğününe geç kalır?',
+    'Kim herkesin doğum gününü hatırlar?',
+    'Kim bütün gece karaoke yapar?',
+    'Kim maraton koşar?',
+    'Kim bugün telefonunu kaybeder?',
+    'Kim bir kitap yazar?',
+    'Kim otobüste bir yabancıyla arkadaş olur?',
+    'Kim mükemmel bir tatil planlar?',
+    'Kim kendi esprisine güler?',
+    'Kim öğretmen olur?',
+    'Kim her yemeği bir kez dener?',
+    'Kim göz kırpmama yarışını kazanır?',
+    'Kim bir sırrı sonsuza kadar saklar?',
+    'Kim bitkilerle konuşur?',
+    'Kim astronot olur?',
+  ],
+};
+
+export function likelyPrompt(index: number): string {
+  return LIKELY_PROMPTS[current][index] ?? LIKELY_PROMPTS.en[index] ?? `#${index}`;
 }

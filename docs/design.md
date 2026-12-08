@@ -216,6 +216,23 @@ on by default) or nothing.
   spy wins after surviving the set number of rounds (3 by default, 1–5) or when
   only two players are left.
 
-## 10. Phases
+## 10. Who's Most Likely rules
+
+(Turkish: *Kim Yapar?*; a light voting game for 3–15 players, no roles.)
+
+- **Question:** each round the box picks a question not asked yet in this game
+  from a built-in bilingual list ("Who is most likely to become famous?").
+- **Vote:** everyone secretly picks a player (themselves too). 30 s by default;
+  the votes are revealed as soon as everyone has voted.
+- **Results:** how many votes each player got and who got the most. Everyone
+  who picked a most-voted player (ties included) scores a point: the game
+  rewards reading the room.
+- **Anonymous by default:** nobody sees who voted for whom, and because a public
+  "+1" would give that away, each phone sees only its own points until the end.
+  With the option "show who voted for whom" every vote and score is public.
+- **End:** after the set number of rounds (10 by default, 3–20) the scores are
+  revealed; the highest score wins (ties share the win, nobody wins at 0).
+
+## 11. Phases
 
 Phases, tasks and exit criteria live in [roadmap.md](roadmap.md); the launch in [launch-plan.md](launch-plan.md).

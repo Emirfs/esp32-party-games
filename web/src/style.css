@@ -560,6 +560,10 @@ legend,
   text-align: center;
 }
 
+.headline.prompt {
+  font-size: 1.375rem;
+}
+
 .secret-word strong {
   font-size: 1.5rem;
 }

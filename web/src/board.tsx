@@ -1,9 +1,12 @@
 // Public table view (`board`) plus the result pieces the seated screens share.
 
 import { canSpeak } from './device';
-import { spyWord, t, tOr } from './i18n';
-import type { BoardView, Clues, Dawn, Seat, Secret, SpyGuess, Tally, TableView, View } from './types';
-import { Countdown, nameOf, PhaseTitle, roleName, useApp, Who } from './ui';
+import { likelyPrompt, spyWord, t, tOr } from './i18n';
+import { LikelyBody, revealLine, winnersLine } from './likely';
+import type { BoardView, Clues, Dawn, Seat, Secret, SpyGuess, Tally, View } from './types';
+import { nameOf, PhaseHeader, roleName, useApp, Who } from './ui';
+
+export { PhaseHeader };
 
 export function DawnSummary({ dawn }: { dawn?: Dawn }) {
   const { view } = useApp();
@@ -144,26 +147,15 @@ export function SeatList({ seats, hideLiving, game }: { seats?: Seat[]; hideLivi
       {seats.map((s) => {
         const p = view.players.find((x) => x.pid === s.pid);
         return (
-          <li key={s.pid} class={s.alive ? undefined : 'dead'}>
+          <li key={s.pid} class={s.alive === false ? 'dead' : undefined}>
             <Who pid={s.pid} small />
             {p && !p.online && <span class="dot" title={t('offline')} />}
             {s.role && !(hideLiving && s.alive) && <span class={`role-tag ${s.role}`}>{roleName(s.role)}</span>}
-            {!s.alive && <span class="muted small">{t(game === 'spy' ? 'outTag' : 'dead')}</span>}
+            {s.alive === false && <span class="muted small">{t(game === 'spy' ? 'outTag' : 'dead')}</span>}
           </li>
         );
       })}
     </ul>
-  );
-}
-
-export function PhaseHeader({ g }: { g: TableView }) {
-  return (
-    <div class="phase-bar">
-      <h2>
-        <PhaseTitle phase={g.phase} round={g.round} />
-      </h2>
-      <Countdown />
-    </div>
   );
 }
 
@@ -191,6 +183,7 @@ export function Board({ board }: { board: BoardView }) {
         )}
       </section>
       {(board.phase === 'dawn' || board.phase === 'discussion') && <DawnSummary dawn={board.dawn} />}
+      {board.id === 'likely' && <LikelyBody g={{ ...board, seated: false }} />}
       {board.phase === 'clues' && <ClueOrder clues={board.clues} />}
       {board.phase === 'verdict' && <TallyView tally={board.tally} game={board.id} />}
       {board.phase === 'guess' && <GuessWait guess={board.guess} />}
@@ -200,9 +193,11 @@ export function Board({ board }: { board: BoardView }) {
           <SpyReveal secret={board.secret} guess={board.guess} />
         </>
       )}
-      <section class="card">
-        <SeatList seats={board.players} game={board.id} />
-      </section>
+      {board.id !== 'likely' && (
+        <section class="card">
+          <SeatList seats={board.players} game={board.id} />
+        </section>
+      )}
     </div>
   );
 }
@@ -228,7 +223,12 @@ export function narration(board: BoardView, view: View): string | null {
       return board.tally ? verdictLines(board.tally, board.id, view).join(' ') : null;
     case 'guess':
       return t('say_guess');
+    case 'ask':
+      return board.prompt !== undefined ? t('say_ask', { n: board.round ?? 1, prompt: likelyPrompt(board.prompt) }) : null;
+    case 'reveal':
+      return board.reveal ? revealLine(board.reveal, view) : null;
     case 'end': {
+      if (board.id === 'likely') return winnersLine(board.winners, view);
       const win = board.winner ? tOr(`win_${board.winner}`, '') : '';
       const secret = board.secret;
       const word =
