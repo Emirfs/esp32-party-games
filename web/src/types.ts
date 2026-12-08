@@ -88,6 +88,9 @@ export type GameOptions = Record<string, boolean | number>;
 export interface Secret {
   category?: number;
   word?: number;
+  /** Impostor Word: the word pair and this phone's side of it (at the end: the civilians' side). */
+  pair?: number;
+  side?: number;
 }
 
 export interface Clues {

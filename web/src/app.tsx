@@ -43,7 +43,7 @@ function normalize(v: Partial<View>): View {
 
 function GameScreen({ g }: { g: GameView }) {
   if (g.id === 'vampires') return <VampiresScreen g={g} />;
-  if (g.id === 'spy') return <SpyScreen g={g} />;
+  if (g.id === 'spy' || g.id === 'impostor') return <SpyScreen g={g} />;
   if (g.id === 'likely') return <LikelyScreen g={g} />;
   return (
     <section class="card">

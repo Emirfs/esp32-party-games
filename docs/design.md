@@ -233,6 +233,21 @@ on by default) or nothing.
 - **End:** after the set number of rounds (10 by default, 3–20) the scores are
   revealed; the highest score wins (ties share the win, nobody wins at 0).
 
-## 11. Phases
+## 11. Impostor Word rules
+
+(Turkish: *Sahtekâr Kelime*; a variant of Who's the Spy for 4–15 players.)
+
+- **Words:** the box picks a pair of similar words from a built-in bilingual
+  list (cat/tiger, tea/coffee, 40 pairs). Everyone gets one side of the pair;
+  the impostor gets the other side.
+- **Nobody knows their role.** The card shows only a word, so the impostor
+  believes they are a civilian until their clues start to sound off. Anyone
+  may suspect it is them.
+- **Clues, vote, verdict, rounds and win:** exactly as in Who's the Spy
+  (section 9), with "impostor" for "spy". A voted-out player learns their role.
+- **No guess:** a caught impostor loses at once; the civilians win.
+- **End:** both words of the pair are revealed.
+
+## 12. Phases
 
 Phases, tasks and exit criteria live in [roadmap.md](roadmap.md); the launch in [launch-plan.md](launch-plan.md).

@@ -221,6 +221,20 @@ varsayılan açık) ya da hiçbir şey görmez.
 - **Bitiş:** belirlenen tur sayısından sonra (varsayılan 10, 3–20) puanlar açıklanır;
   en yüksek puan kazanır (eşitlikte kazanç paylaşılır, 0 puanla kimse kazanmaz).
 
-## 11. Fazlar
+## 11. Sahtekâr Kelime kuralları
+
+(İngilizce: *Impostor Word*; Casus Kim?'in 4–15 kişilik bir çeşidi.)
+
+- **Kelimeler:** kutu yerleşik iki dilli listeden birbirine benzeyen bir kelime
+  çifti seçer (kedi/kaplan, çay/kahve; 40 çift). Herkes çiftin bir tarafını alır;
+  sahtekâr öbür tarafını alır.
+- **Kimse rolünü bilmez.** Kartta yalnızca bir kelime vardır; sahtekâr, ipuçları
+  tuhaf kaçmaya başlayana kadar sivil olduğunu sanır. Herkes kendinden şüphelenebilir.
+- **İpuçları, oylama, hüküm, turlar ve kazanma:** Casus Kim?'deki gibidir
+  (bölüm 9), "casus" yerine "sahtekâr". Elenen oyuncu rolünü öğrenir.
+- **Tahmin yok:** yakalanan sahtekâr hemen kaybeder; siviller kazanır.
+- **Bitiş:** çiftin iki kelimesi de açıklanır.
+
+## 12. Fazlar
 
 Fazlar, görevleri ve bitiş ölçütleri [roadmap.tr.md](roadmap.tr.md)'de; duyuru [launch-plan.tr.md](launch-plan.tr.md)'de.

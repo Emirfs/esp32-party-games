@@ -11,9 +11,9 @@
 ![Four phone screens from a game of Vampires & Villagers: the vampire's role card, the night's victim pick, the discussion after dawn and the open vote at the verdict](docs/media/hero.png)
 
 The board opens its own Wi-Fi; everyone at the table joins it and plays in the
-phone browser. Three games so far: **Vampires & Villagers** (Werewolf/Mafia-style)
-for 5–15 players, **Who's the Spy**, a word game for 4–15, and **Who's Most
-Likely**, a quick voting game for 3–15. Roles, secret words, night moves and
+phone browser. Four games so far: **Vampires & Villagers** (Werewolf/Mafia-style)
+for 5–15 players, two word games for 4–15, **Who's the Spy** and **Impostor
+Word**, and **Who's Most Likely**, a quick voting game for 3–15. Roles, secret words, night moves and
 votes live on the box, so nobody can peek and nobody
 needs to be the narrator. The UI speaks English and Turkish.
 
@@ -71,6 +71,13 @@ everyone secretly picks a player. The votes are revealed together; everyone who
 picked the most-voted player scores a point. Votes are anonymous by default, so
 the scores stay hidden until the end. Full rules:
 [docs/design.md §10](docs/design.md#10-whos-most-likely-rules).
+
+## How to play Impostor Word
+
+Like Who's the Spy, but the impostor gets a word too: a similar one (cat and
+tiger), and nobody is told who the impostor is, not even the impostor. Give
+clues, listen for the one that sounds off, and vote. Full rules:
+[docs/design.md §11](docs/design.md#11-impostor-word-rules).
 
 ## Hardware: bare or box
 

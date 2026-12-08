@@ -109,7 +109,8 @@ p {
 }
 
 .winner.vampires,
-.winner.spy {
+.winner.spy,
+.winner.impostor {
   color: var(--vamp);
 }
 
@@ -396,7 +397,8 @@ legend,
 }
 
 .role-tag.vampire,
-.role-tag.spy {
+.role-tag.spy,
+.role-tag.impostor {
   background: var(--vamp);
   color: #fff;
 }
@@ -542,7 +544,8 @@ legend,
 }
 
 .role-face.vampire .role-name,
-.role-face.spy .role-name {
+.role-face.spy .role-name,
+.role-face.impostor .role-name {
   color: var(--vamp);
 }
 

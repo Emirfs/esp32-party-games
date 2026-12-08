@@ -13,10 +13,10 @@ Fazların, görevlerinin ve bitiş ölçütlerinin tek kaynağı. Tasarım ve ku
 | 0 | Bağlantı: AP, captive portal, WebSocket test sayfası (artık `#diag`) | Kod bitti, saha testi açık |
 | 1 | Lobi, profiller, yönetici, oyun motoru iskeleti | Kod bitti; bitiş kontrolü gerçek telefon ister |
 | 2 | Vampir Köylü | Kod bitti, simülatör geçiyor; gerçek oyun açık |
-| 3 | Dağıtım: tarayıcıdan yükleme, sürümler, README | Bitti; v0.1.0 yayında; boş kartla bitiş kontrolü açık |
+| 3 | Dağıtım: tarayıcıdan yükleme, sürümler, README | Bitti; v0.2.0 yayında; boş kartla bitiş kontrolü açık |
 | 4 | Duyuru | Başlanmadı |
 | 5 | İsteğe bağlı eklentiler | Başlanmadı |
-| 6 | Yeni oyunlar | Casus Kim? ve Kim Yapar?: kod bitti, simülatörler geçiyor; gerçek oyunlar açık |
+| 6 | Yeni oyunlar | Casus Kim?, Kim Yapar?, Sahtekâr Kelime: kod bitti, simülatörler geçiyor; gerçek oyunlar açık; sırada yazılı cevaplı oyunlar |
 
 ## Faz 0 — Bağlantı
 
@@ -101,4 +101,8 @@ Her eklenti varsayılan kapalı, yönetici ayarlarından açılır ve pini deği
 - [ ] Arkadaşlarla tam bir gerçek Casus Kim? oyunu
 - [x] Kim Yapar?: kurallar tasarım §10'da, bot simülatörü `native`'de
 - [ ] Arkadaşlarla tam bir gerçek Kim Yapar? oyunu
-- Bekleyenler: butonlu bilgi yarışması, İki doğru bir yalan, Çiz-tahmin et, Sahtekâr kelime
+- [x] Sahtekâr Kelime (Casus Kim?'in bir çeşidi): kurallar tasarım §11'de
+- [ ] Telefonda yazılı cevap (kutu tarafında uzunluk sınırı, temizleme, eşleştirme)
+- [ ] Kim Yazdı?: herkes bir soruyu anonim cevaplar, sonra kimin ne yazdığını tahmin eder
+- [ ] Aynı Kafa: herkes bir cevap yazar, çoğunlukla aynı cevabı yazan puan alır
+- Bekleyenler: butonlu bilgi yarışması, İki doğru bir yalan, Çiz-tahmin et (yarışma oyunları geniş ve çeşitli bir soru bankası ister)

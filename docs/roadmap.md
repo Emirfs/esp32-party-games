@@ -13,10 +13,10 @@ before the launch (phase 4); add-ons and new games come after it.
 | 0 | Connectivity: AP, captive portal, WebSocket test page (now `#diag`) | Code done, field test open |
 | 1 | Lobby, profiles, admin, game engine skeleton | Code done; exit check needs real phones |
 | 2 | Vampires & Villagers | Code done, simulator passes; real game open |
-| 3 | Distribution: browser flasher, releases, README | Done; v0.1.0 released; exit check on a blank board open |
+| 3 | Distribution: browser flasher, releases, README | Done; v0.2.0 released; exit check on a blank board open |
 | 4 | Launch | Not started |
 | 5 | Optional add-ons | Not started |
-| 6 | More games | Who's the Spy and Who's Most Likely: code done, simulators pass; real games open |
+| 6 | More games | Who's the Spy, Who's Most Likely, Impostor Word: code done, simulators pass; real games open; text-answer games next |
 
 ## Phase 0 — Connectivity
 
@@ -101,4 +101,8 @@ Each add-on is off by default, enabled and re-pinned from admin settings, and ha
 - [ ] A full real game of Who's the Spy with friends
 - [x] Who's Most Likely: rules in design §10, bot simulator in `native`
 - [ ] A full real game of Who's Most Likely with friends
-- Backlog: quiz with buzzer, Two truths and a lie, Draw & guess, Imposter word game
+- [x] Impostor Word (a Who's the Spy variant): rules in design §11
+- [ ] Typed answers on the phone (box-side length limit, cleanup, matching)
+- [ ] Who Wrote It: everyone answers a question anonymously, then guesses who wrote what
+- [ ] Same Mind: everyone types an answer, matching the majority scores
+- Backlog: quiz with buzzer, Two truths and a lie, Draw & guess (quiz games need a large, varied question bank)

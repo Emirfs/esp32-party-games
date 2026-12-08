@@ -215,6 +215,19 @@ const en = {
   points: '{n} pt',
   say_ask: 'Question {n}. {prompt}',
 
+  // Impostor Word
+  game_impostor: 'Impostor Word',
+  role_impostor: 'Impostor',
+  yourWord: 'Your word',
+  roleDesc_impostorGame: "Everyone got a word, but one player's word is slightly different, and they don't know it. It could be you. Give a clue, listen and find the odd one out.",
+  impostorVoteTitle: 'Who is the impostor?',
+  wasImpostor: '{name} was the impostor!',
+  notImpostor: '{name} was not the impostor.',
+  win_impostor: 'The impostor wins!',
+  civiliansWord: "The civilians' word: {word}",
+  impostorsWord: "The impostor's word: {word}",
+  say_impostorVote: 'Time to vote. Who is the impostor?',
+
   // Diagnostics (#diag)
   latency: 'Latency',
   reconnects: 'Reconnects',
@@ -458,6 +471,19 @@ const tr: Record<Key, string> = {
   points: '{n} puan',
   say_ask: '{n}. soru. {prompt}',
 
+  // Sahtekâr Kelime
+  game_impostor: 'Sahtekâr Kelime',
+  role_impostor: 'Sahtekâr',
+  yourWord: 'Kelimen',
+  roleDesc_impostorGame: 'Herkes bir kelime aldı ama bir oyuncununki biraz farklı ve bunu bilmiyor. O sen de olabilirsin. İpucu ver, dinle ve farklı olanı bul.',
+  impostorVoteTitle: 'Sahtekâr kim?',
+  wasImpostor: '{name} sahtekârdı!',
+  notImpostor: '{name} sahtekâr değildi.',
+  win_impostor: 'Sahtekâr kazandı!',
+  civiliansWord: 'Sivillerin kelimesi: {word}',
+  impostorsWord: 'Sahtekârın kelimesi: {word}',
+  say_impostorVote: 'Oylama zamanı. Sahtekâr kim?',
+
   latency: 'Gecikme',
   reconnects: 'Yeniden bağlanma',
   lastGap: 'Son kopukluk',
@@ -636,4 +662,36 @@ export const LIKELY_PROMPTS: Record<Lang, string[]> = {
 
 export function likelyPrompt(index: number): string {
   return LIKELY_PROMPTS[current][index] ?? LIKELY_PROMPTS.en[index] ?? `#${index}`;
+}
+
+/**
+ * Impostor Word pairs: IMPOSTOR_PAIRS[lang][pair][side]. The box sends only
+ * (pair, side), so every language has the same pairs in the same order, with
+ * the same word on each side, matching Spy::kPairs in firmware/src/games/spy.h.
+ */
+export const IMPOSTOR_PAIRS: Record<Lang, [string, string][]> = {
+  en: [
+    ['Cat', 'Tiger'], ['Tea', 'Coffee'], ['Sea', 'Lake'], ['Plane', 'Helicopter'], ['Guitar', 'Violin'],
+    ['Apple', 'Pear'], ['Doctor', 'Nurse'], ['Football', 'Basketball'], ['Book', 'Magazine'], ['Sun', 'Moon'],
+    ['Rain', 'Snow'], ['Train', 'Bus'], ['Shoes', 'Slippers'], ['Cinema', 'Theatre'], ['Bicycle', 'Motorbike'],
+    ['Dog', 'Wolf'], ['Honey', 'Jam'], ['School', 'University'], ['Beach', 'Swimming pool'], ['Mountain', 'Hill'],
+    ['Pillow', 'Blanket'], ['Spoon', 'Fork'], ['Phone', 'Tablet'], ['Birthday', 'Wedding'], ['Ice cream', 'Cake'],
+    ['Bee', 'Fly'], ['Penguin', 'Polar bear'], ['Police officer', 'Soldier'], ['King', 'Prince'], ['Vampire', 'Ghost'],
+    ['Chess', 'Checkers'], ['Piano', 'Drums'], ['Egg', 'Chicken'], ['Milk', 'Yogurt'], ['Glasses', 'Sunglasses'],
+    ['Rose', 'Tulip'], ['Lemon', 'Orange'], ['River', 'Waterfall'], ['Castle', 'Palace'], ['Pirate', 'Cowboy'],
+  ],
+  tr: [
+    ['Kedi', 'Kaplan'], ['Çay', 'Kahve'], ['Deniz', 'Göl'], ['Uçak', 'Helikopter'], ['Gitar', 'Keman'],
+    ['Elma', 'Armut'], ['Doktor', 'Hemşire'], ['Futbol', 'Basketbol'], ['Kitap', 'Dergi'], ['Güneş', 'Ay'],
+    ['Yağmur', 'Kar'], ['Tren', 'Otobüs'], ['Ayakkabı', 'Terlik'], ['Sinema', 'Tiyatro'], ['Bisiklet', 'Motosiklet'],
+    ['Köpek', 'Kurt'], ['Bal', 'Reçel'], ['Okul', 'Üniversite'], ['Plaj', 'Havuz'], ['Dağ', 'Tepe'],
+    ['Yastık', 'Battaniye'], ['Kaşık', 'Çatal'], ['Telefon', 'Tablet'], ['Doğum günü', 'Düğün'], ['Dondurma', 'Pasta'],
+    ['Arı', 'Sinek'], ['Penguen', 'Kutup ayısı'], ['Polis', 'Asker'], ['Kral', 'Prens'], ['Vampir', 'Hayalet'],
+    ['Satranç', 'Dama'], ['Piyano', 'Davul'], ['Yumurta', 'Tavuk'], ['Süt', 'Yoğurt'], ['Gözlük', 'Güneş gözlüğü'],
+    ['Gül', 'Lale'], ['Limon', 'Portakal'], ['Nehir', 'Şelale'], ['Kale', 'Saray'], ['Korsan', 'Kovboy'],
+  ],
+};
+
+export function impostorWord(pair: number, side: number): string {
+  return IMPOSTOR_PAIRS[current][pair]?.[side] ?? IMPOSTOR_PAIRS.en[pair]?.[side] ?? `#${pair}`;
 }

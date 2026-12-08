@@ -81,7 +81,7 @@ telefon bunun üzerine `hello`'yu yeniden gönderir (hello'su kaybolmuştur, ör
   "players": [             // room members, by pid
     {"pid": 0, "name": "Ada", "avatar": "🦊", "color": 3, "online": true, "ready": true, "inGame": false}
   ],
-  "games": [{"id": "vampires", "min": 5, "max": 15}, {"id": "spy", "min": 4, "max": 15}, {"id": "likely", "min": 3, "max": 15}],
+  "games": [{"id": "vampires", "min": 5, "max": 15}, {"id": "spy", "min": 4, "max": 15}, {"id": "likely", "min": 3, "max": 15}, {"id": "impostor", "min": 4, "max": 15}],
   "endsIn": 23000,         // ms left on the game's phase timer, -1 = none
   "box": {"ssid": "PartyGames-1A2B", "wifiPass": "partygames"},  // optional: admin only
   "game": {…},             // optional: a game exists (running or finished); the game's private view
@@ -279,3 +279,21 @@ ile aynı olmalıdır.
   "winners": [0, 2]                                 // end only: highest score; empty if nobody scored
 }
 ```
+
+## Sahtekâr Kelime (`"impostor"`)
+
+Kurallar: [design.tr.md §11](design.tr.md#11-sahtekâr-kelime-kuralları). 4–15
+oyuncu. Casus Kim? ile aynı oyundur (`firmware/src/games/spy.*`,
+`Spy::Variant::Impostor`), şu farklarla:
+
+- Başlatma ayarları: `rounds`, `clueSec`, `voteSec` Casus Kim?'deki gibi;
+  `spyKnowsCategory` ve `lastGuess` yoktur (hep kapalı). `guess` fazı yoktur.
+- Roller: `impostor`, `civilian`. Kimse kendi rolünü almaz: özel görünümde `role`
+  anahtarı yoktur; `players` rolü yalnızca elenenler için (her zaman açıklanır) ve
+  `end`'de herkes için gösterir. Elenen oyuncu `role` alır.
+- `secret`, `{"pair": p, "side": s}` biçimindedir: bu telefonun kelimesi
+  `IMPOSTOR_PAIRS` (`web/src/i18n.ts`, her dilde aynı çiftler ve taraflar)
+  içindeki `p` çiftinin `s` (0/1) tarafıdır; bu yapı `Spy::kPairs` ile aynı
+  olmalıdır. `end`'de masa dahil herkes sivillerin tarafını alır; sahtekârın
+  kelimesi öbür taraftır.
+- `end`'de `winner`: `civilians` ya da `impostor`.

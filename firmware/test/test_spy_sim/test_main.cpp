@@ -1,4 +1,5 @@
-// Bot simulator: thousands of seeded random Who's the Spy games with valid and
+// Bot simulator: thousands of seeded random Who's the Spy and Impostor Word
+// games (every other seed) with valid and
 // invalid moves, random timers, admin skips, disconnects and snapshot/restore
 // into a fresh instance. Rejected moves must change nothing, every view must
 // parse and leak nothing, and every game must end by the rules.
@@ -83,12 +84,22 @@ void checkViews(const Spy& g) {
     for (int p = 0; p < kMaxPlayers; ++p) {
       if (!hasPid(g.seated(), p)) continue;
       const char* role = shownRole(v, p);
-      const bool allowed = end || !hasPid(g.aliveMask(), p) || (seated && viewer == p);
+      const bool impostor = g.variant() == Spy::Variant::Impostor;
+      const bool allowed = end || !hasPid(g.aliveMask(), p) || (seated && viewer == p && !impostor);
       TEST_ASSERT_EQUAL(allowed, role != nullptr);
-      if (role) TEST_ASSERT_EQUAL_STRING(p == g.spy() ? "spy" : "civilian", role);
+      if (role) TEST_ASSERT_EQUAL_STRING(p == g.spy() ? (impostor ? "impostor" : "spy") : "civilian", role);
     }
     const json::Value secret = v["secret"];
-    if (end) {
+    if (g.variant() == Spy::Variant::Impostor) {
+      if (!end && !seated) {
+        TEST_ASSERT_TRUE(secret.isNull());
+      } else {
+        TEST_ASSERT_EQUAL(g.category(), secret["pair"].integer(-1));
+        const int side = !end && viewer == g.spy() ? 1 - g.word() : g.word();
+        TEST_ASSERT_EQUAL(side, secret["side"].integer(-1));
+        TEST_ASSERT_TRUE(secret["word"].isNull());
+      }
+    } else if (end) {
       TEST_ASSERT_EQUAL(g.word(), secret["word"].integer(-1));
     } else if (!seated) {
       TEST_ASSERT_TRUE(secret.isNull());
@@ -112,7 +123,8 @@ struct Stats {
 void playOne(uint64_t seed, Stats& stats) {
   Rng r(seed * 7919 + 1);
   auto host = std::unique_ptr<FakeHost>(new FakeHost(seed));
-  auto g = std::unique_ptr<Spy>(new Spy(*host));
+  const Spy::Variant variant = seed % 2 ? Spy::Variant::Spy : Spy::Variant::Impostor;
+  auto g = std::unique_ptr<Spy>(new Spy(*host, variant));
 
   // Random seats, 4–15 players.
   const int n = 4 + static_cast<int>(r.below(12));
@@ -124,6 +136,7 @@ void playOne(uint64_t seed, Stats& stats) {
 
   Options eff;
   const std::string options = randomOptions(r, eff);
+  if (variant == Spy::Variant::Impostor) eff.lastGuess = false;  // the impostor never guesses
   json::Doc doc;
   TEST_ASSERT_TRUE(doc.parse(options.c_str(), options.size()));
   TEST_ASSERT_NULL_MESSAGE(g->setup(players, doc.root()), options.c_str());
@@ -150,7 +163,7 @@ void playOne(uint64_t seed, Stats& stats) {
       case 3: {  // power cut: resume from the snapshot in a fresh instance
         auto host2 = std::unique_ptr<FakeHost>(new FakeHost(seed + 1000003));
         host2->offline = host->offline;
-        auto g2 = std::unique_ptr<Spy>(new Spy(*host2));
+        auto g2 = std::unique_ptr<Spy>(new Spy(*host2, variant));
         TEST_ASSERT_TRUE(g2->load(reinterpret_cast<const uint8_t*>(before.data()), before.size()));
         for (int p = -1; p < kMaxPlayers; ++p)
           TEST_ASSERT_EQUAL_STRING(privateViewOf(*g, p).c_str(), privateViewOf(*g2, p).c_str());

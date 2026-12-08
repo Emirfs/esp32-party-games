@@ -13,9 +13,9 @@
 ![Vampir Köylü oyunundan dört telefon ekranı: vampirin rol kartı, gecenin kurban seçimi, şafaktan sonraki tartışma ve hükümde açılan oylar](docs/media/hero.png)
 
 Kart kendi Wi-Fi ağını açar; masadaki herkes bağlanıp telefon tarayıcısından
-oynar. Şimdilik üç oyun var: 5–15 kişilik **Vampir Köylü** (Werewolf/Mafya
-tarzı), 4–15 kişilik kelime oyunu **Casus Kim?** ve 3–15 kişilik hızlı oylama
-oyunu **Kim Yapar?**. Roller, gizli kelimeler, gece
+oynar. Şimdilik dört oyun var: 5–15 kişilik **Vampir Köylü** (Werewolf/Mafya
+tarzı), 4–15 kişilik iki kelime oyunu **Casus Kim?** ve **Sahtekâr Kelime**, ve
+3–15 kişilik hızlı oylama oyunu **Kim Yapar?**. Roller, gizli kelimeler, gece
 hamleleri ve oylar kutuda tutulur; kimse başkasının kartını göremez, kimsenin
 anlatıcı olması gerekmez. Arayüz İngilizce ve Türkçe.
 
@@ -73,6 +73,13 @@ Her turda bir soru çıkar ("Kim bir gün ünlü olur?") ve herkes gizlice bir o
 seçer. Oylar birlikte açılır; en çok oyu alan oyuncuyu seçen herkes bir puan alır.
 Oylar varsayılan olarak anonimdir, bu yüzden puanlar oyun sonuna kadar gizli kalır.
 Kuralların tamamı: [docs/design.tr.md §10](docs/design.tr.md#10-kim-yapar-kuralları).
+
+## Sahtekâr Kelime nasıl oynanır
+
+Casus Kim? gibi, ama sahtekâr da bir kelime alır: benzer bir kelime (kedi ve
+kaplan). Kimseye kimin sahtekâr olduğu söylenmez, sahtekârın kendisine bile.
+İpucu verin, tuhaf kaçanı dinleyin ve oylayın. Kuralların tamamı:
+[docs/design.tr.md §11](docs/design.tr.md#11-sahtekâr-kelime-kuralları).
 
 ## Donanım: yalın ya da kutu
 

@@ -34,6 +34,15 @@ const OPTION_SPECS: Record<string, OptionSpec> = {
       ['voteSec', 20, 180, 10],
     ],
   },
+  impostor: {
+    defaults: { rounds: 3, clueSec: 180, voteSec: 60 },
+    flags: [],
+    numbers: [
+      ['rounds', 1, 5, 1],
+      ['clueSec', 30, 600, 30],
+      ['voteSec', 20, 180, 10],
+    ],
+  },
   likely: {
     defaults: { openVotes: false, rounds: 10, voteSec: 30 },
     flags: ['openVotes'],

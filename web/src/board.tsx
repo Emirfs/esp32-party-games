@@ -1,7 +1,7 @@
 // Public table view (`board`) plus the result pieces the seated screens share.
 
 import { canSpeak } from './device';
-import { likelyPrompt, spyWord, t, tOr } from './i18n';
+import { impostorWord, likelyPrompt, spyWord, t, tOr } from './i18n';
 import { LikelyBody, revealLine, winnersLine } from './likely';
 import type { BoardView, Clues, Dawn, Seat, Secret, SpyGuess, Tally, View } from './types';
 import { nameOf, PhaseHeader, roleName, useApp, Who } from './ui';
@@ -39,11 +39,13 @@ export function DawnSummary({ dawn }: { dawn?: Dawn }) {
 /** The verdict in words: who is out and what they were, per game. */
 function verdictLines(tally: Tally, game: string | undefined, view: View): string[] {
   if (tally.runoff) return [t('runoff')];
-  if (game === 'spy') {
+  if (game === 'spy' || game === 'impostor') {
     const out = tally.out ?? -1;
     if (out < 0) return [t('nobodyOut')];
     const name = nameOf(view, out);
-    return [t('votedOut', { name }), t(tally.role === 'spy' ? 'wasSpy' : 'notSpy', { name })];
+    const caught = tally.role === 'spy' || tally.role === 'impostor';
+    const line = game === 'spy' ? (caught ? 'wasSpy' : 'notSpy') : caught ? 'wasImpostor' : 'notImpostor';
+    return [t('votedOut', { name }), t(line, { name })];
   }
   const lynched = tally.lynched ?? -1;
   if (lynched < 0) return [t('nobodyLynched')];
@@ -110,6 +112,15 @@ export function GuessWait({ guess }: { guess?: SpyGuess }) {
 
 /** Who's the Spy, at the end: the spy's guess (if any) and the secret word. */
 export function SpyReveal({ secret, guess }: { secret?: Secret; guess?: SpyGuess }) {
+  if (secret?.pair !== undefined && secret.side !== undefined) {
+    // Impostor Word: both words of the pair.
+    return (
+      <>
+        <p class="headline small">{t('civiliansWord', { word: impostorWord(secret.pair, secret.side) })}</p>
+        <p class="headline small">{t('impostorsWord', { word: impostorWord(secret.pair, 1 - secret.side) })}</p>
+      </>
+    );
+  }
   if (secret?.category === undefined || secret.word === undefined) return null;
   const word = spyWord(secret.category, secret.word);
   const right = guess?.pick === secret.word;
@@ -151,7 +162,7 @@ export function SeatList({ seats, hideLiving, game }: { seats?: Seat[]; hideLivi
             <Who pid={s.pid} small />
             {p && !p.online && <span class="dot" title={t('offline')} />}
             {s.role && !(hideLiving && s.alive) && <span class={`role-tag ${s.role}`}>{roleName(s.role)}</span>}
-            {s.alive === false && <span class="muted small">{t(game === 'spy' ? 'outTag' : 'dead')}</span>}
+            {s.alive === false && <span class="muted small">{t(game === 'spy' || game === 'impostor' ? 'outTag' : 'dead')}</span>}
           </li>
         );
       })}
@@ -218,7 +229,7 @@ export function narration(board: BoardView, view: View): string | null {
         ? t('say_clues', { n: board.round ?? 1, name: nameOf(view, board.clues.first) })
         : null;
     case 'vote':
-      return t(board.id === 'spy' ? 'say_spyVote' : 'say_vote');
+      return t(board.id === 'spy' ? 'say_spyVote' : board.id === 'impostor' ? 'say_impostorVote' : 'say_vote');
     case 'verdict':
       return board.tally ? verdictLines(board.tally, board.id, view).join(' ') : null;
     case 'guess':
@@ -232,9 +243,11 @@ export function narration(board: BoardView, view: View): string | null {
       const win = board.winner ? tOr(`win_${board.winner}`, '') : '';
       const secret = board.secret;
       const word =
-        secret?.category !== undefined && secret.word !== undefined
-          ? t('theWordWas', { word: spyWord(secret.category, secret.word) })
-          : '';
+        secret?.pair !== undefined && secret.side !== undefined
+          ? t('civiliansWord', { word: impostorWord(secret.pair, secret.side) })
+          : secret?.category !== undefined && secret.word !== undefined
+            ? t('theWordWas', { word: spyWord(secret.category, secret.word) })
+            : '';
       return [win, word].filter(Boolean).join(' ') || null;
     }
     default:

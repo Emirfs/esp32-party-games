@@ -81,7 +81,7 @@ Every key is always present unless marked *optional*.
   "players": [             // room members, by pid
     {"pid": 0, "name": "Ada", "avatar": "🦊", "color": 3, "online": true, "ready": true, "inGame": false}
   ],
-  "games": [{"id": "vampires", "min": 5, "max": 15}, {"id": "spy", "min": 4, "max": 15}, {"id": "likely", "min": 3, "max": 15}],
+  "games": [{"id": "vampires", "min": 5, "max": 15}, {"id": "spy", "min": 4, "max": 15}, {"id": "likely", "min": 3, "max": 15}, {"id": "impostor", "min": 4, "max": 15}],
   "endsIn": 23000,         // ms left on the game's phase timer, -1 = none
   "box": {"ssid": "PartyGames-1A2B", "wifiPass": "partygames"},  // optional: admin only
   "game": {…},             // optional: a game exists (running or finished); the game's private view
@@ -255,3 +255,20 @@ Private view (`game`); the board is the same view as a spectator's:
   "winners": [0, 2]                                 // end only: highest score; empty if nobody scored
 }
 ```
+
+## Impostor Word (`"impostor"`)
+
+Rules: [design.md §11](design.md#11-impostor-word-rules). 4–15 players. The
+same game as Who's the Spy (`firmware/src/games/spy.*`, `Spy::Variant::Impostor`)
+with these differences:
+
+- Start options: `rounds`, `clueSec`, `voteSec` as in Who's the Spy;
+  `spyKnowsCategory` and `lastGuess` do not exist (always off). No `guess` phase.
+- Roles: `impostor`, `civilian`. Nobody gets their own role: the private view
+  has no `role` key, and `players` shows a role only for players who are out
+  (always revealed) and for everyone at `end`. A player who is out gets `role`.
+- `secret` is `{"pair": p, "side": s}`: this phone's word is side `s` (0/1) of
+  pair `p` in `IMPOSTOR_PAIRS` (`web/src/i18n.ts`, same pairs and sides in
+  every language), which must match `Spy::kPairs`. At `end` everyone, the board
+  included, gets the civilians' side; the impostor's word is the other side.
+- `winner` at `end`: `civilians` or `impostor`.

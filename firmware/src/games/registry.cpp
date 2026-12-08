@@ -9,7 +9,7 @@
 namespace games {
 
 namespace {
-const GameInfo* const kGames[] = {&Vampires::kInfo, &Spy::kInfo, &Likely::kInfo};
+const GameInfo* const kGames[] = {&Vampires::kInfo, &Spy::kInfo, &Likely::kInfo, &Spy::kImpostorInfo};
 constexpr size_t kCount = sizeof kGames / sizeof kGames[0];
 }  // namespace
 
@@ -29,6 +29,7 @@ std::unique_ptr<Game> create(const char* id, GameHost& host) {
   if (g == &Vampires::kInfo) return std::unique_ptr<Game>(new Vampires(host));
   if (g == &Spy::kInfo) return std::unique_ptr<Game>(new Spy(host));
   if (g == &Likely::kInfo) return std::unique_ptr<Game>(new Likely(host));
+  if (g == &Spy::kImpostorInfo) return std::unique_ptr<Game>(new Spy(host, Spy::Variant::Impostor));
   return nullptr;
 }
 

@@ -4,7 +4,10 @@
 
 namespace {
 
-const char* roleName(Spy::Role r) { return r == Spy::Role::Spy ? "spy" : "civilian"; }
+const char* roleName(Spy::Role r, bool impostor) {
+  if (r != Spy::Role::Spy) return "civilian";
+  return impostor ? "impostor" : "spy";
+}
 
 const char* phaseName(Spy::Phase p) {
   switch (p) {
@@ -32,7 +35,7 @@ constexpr const char* kClueBuzz = "[300]";
 
 }  // namespace
 
-Spy::Spy(GameHost& host) : Game(host) {
+Spy::Spy(GameHost& host, Variant variant) : Game(host), variant_(variant) {
   memset(&s_, 0, sizeof s_);
   s_.phase = Phase::End;  // no game until setup()
 }
@@ -56,8 +59,16 @@ const char* Spy::setup(PlayerMask players, const json::Value& options) {
     if (hasPid(players, p)) seatedPids[count++] = p;
   Rng& rng = host_.rng();
   s_.spy = static_cast<int8_t>(seatedPids[rng.below(static_cast<uint32_t>(count))]);
-  s_.category = static_cast<uint8_t>(rng.below(kCategories));
-  s_.word = static_cast<uint8_t>(rng.below(kWordsPerCategory));
+  if (impostor()) {
+    // Nobody knows their role, so there is no category hint and no guess.
+    s_.opt.spyKnowsCategory = false;
+    s_.opt.lastGuess = false;
+    s_.category = static_cast<uint8_t>(rng.below(kPairs));
+    s_.word = static_cast<uint8_t>(rng.below(2));
+  } else {
+    s_.category = static_cast<uint8_t>(rng.below(kCategories));
+    s_.word = static_cast<uint8_t>(rng.below(kWordsPerCategory));
+  }
 
   for (int p = 0; p < kMaxPlayers; ++p) s_.vote[p] = kNoVote;
   for (int i = 0; i < kGuessChoices; ++i) s_.choices[i] = kNobody;
@@ -264,7 +275,8 @@ bool Spy::won(int pid) const {
 bool Spy::roleVisible(int viewer, int p) const {
   if (s_.phase == Phase::End) return true;
   if (!isAlive(p)) return true;  // voted out: always revealed
-  return hasPid(s_.seated, viewer) && viewer == p;
+  // The impostor does not know they are the impostor, so nobody sees their own role.
+  return hasPid(s_.seated, viewer) && viewer == p && !impostor();
 }
 
 void Spy::writePlayers(int viewer, json::Writer& w) const {
@@ -272,7 +284,7 @@ void Spy::writePlayers(int viewer, json::Writer& w) const {
   for (int p = 0; p < kMaxPlayers; ++p) {
     if (!hasPid(s_.seated, p)) continue;
     w.beginObject().field("pid", p).field("alive", isAlive(p));
-    if (roleVisible(viewer, p)) w.field("role", roleName(p == s_.spy ? Role::Spy : Role::Civilian));
+    if (roleVisible(viewer, p)) w.field("role", roleName(p == s_.spy ? Role::Spy : Role::Civilian, impostor()));
     w.endObject();
   }
   w.endArray();
@@ -281,6 +293,12 @@ void Spy::writePlayers(int viewer, json::Writer& w) const {
 void Spy::writeSecret(int viewer, json::Writer& w) const {
   const bool end = s_.phase == Phase::End;
   if (!end && !hasPid(s_.seated, viewer)) return;
+  if (impostor()) {
+    // Everyone sees their own word only; at the end, the civilians' side.
+    w.key("secret").beginObject().field("pair", static_cast<int>(s_.category));
+    w.field("side", end ? static_cast<int>(s_.word) : sideOf(viewer)).endObject();
+    return;
+  }
   const bool spy = !end && viewer == s_.spy;
   w.key("secret").beginObject();
   if (!spy || s_.opt.spyKnowsCategory) w.field("category", static_cast<int>(s_.category));
@@ -319,7 +337,7 @@ void Spy::writeTally(json::Writer& w) const {
       w.beginObject().field("voter", p).field("target", static_cast<int>(s_.vote[p])).endObject();
   w.endArray();
   w.field("out", static_cast<int>(s_.outNow));
-  if (s_.outNow >= 0) w.field("role", roleName(s_.outNow == s_.spy ? Role::Spy : Role::Civilian));
+  if (s_.outNow >= 0) w.field("role", roleName(s_.outNow == s_.spy ? Role::Spy : Role::Civilian, impostor()));
   w.field("runoff", s_.runoff).endObject();
 }
 
@@ -333,13 +351,14 @@ void Spy::writeGuess(json::Writer& w) const {
 }
 
 void Spy::writeWinner(json::Writer& w) const {
-  if (s_.phase == Phase::End) w.field("winner", s_.winner == Winner::Spy ? "spy" : "civilians");
+  if (s_.phase == Phase::End)
+    w.field("winner", s_.winner != Winner::Spy ? "civilians" : impostor() ? "impostor" : "spy");
 }
 
 void Spy::privateView(int pid, json::Writer& w) const {
   const bool seated = hasPid(s_.seated, pid);
   w.beginObject()
-      .field("id", kInfo.id)
+      .field("id", info().id)
       .field("phase", phaseName(s_.phase))
       .field("phaseId", static_cast<long long>(s_.phaseId))
       .field("round", static_cast<int>(s_.round))
@@ -353,16 +372,16 @@ void Spy::privateView(int pid, json::Writer& w) const {
     return;
   }
 
-  w.key("options")
-      .beginObject()
-      .field("spyKnowsCategory", s_.opt.spyKnowsCategory)
-      .field("lastGuess", s_.opt.lastGuess)
-      .field("rounds", static_cast<int>(s_.opt.rounds))
+  w.key("options").beginObject();
+  if (!impostor()) w.field("spyKnowsCategory", s_.opt.spyKnowsCategory).field("lastGuess", s_.opt.lastGuess);
+  w.field("rounds", static_cast<int>(s_.opt.rounds))
       .field("clueSec", static_cast<int>(s_.opt.clueSec))
       .field("voteSec", static_cast<int>(s_.opt.voteSec))
       .endObject();
   writePlayers(pid, w);
-  w.field("role", roleName(pid == s_.spy ? Role::Spy : Role::Civilian)).field("alive", isAlive(pid));
+  if (roleVisible(pid, pid) || !impostor())
+    w.field("role", roleName(pid == s_.spy ? Role::Spy : Role::Civilian, impostor()));
+  w.field("alive", isAlive(pid));
   writeSecret(pid, w);
 
   switch (s_.phase) {
@@ -383,7 +402,7 @@ void Spy::privateView(int pid, json::Writer& w) const {
 
 void Spy::boardView(json::Writer& w) const {
   w.beginObject()
-      .field("id", kInfo.id)
+      .field("id", info().id)
       .field("phase", phaseName(s_.phase))
       .field("phaseId", static_cast<long long>(s_.phaseId))
       .field("round", static_cast<int>(s_.round))
@@ -424,7 +443,9 @@ bool Spy::load(const uint8_t* data, size_t len) {
   State s;
   memcpy(&s, data + sizeof header, sizeof s);
   if (s.phase > Phase::End || s.winner > Winner::Spy) return false;
-  if (s.category >= kCategories || s.word >= kWordsPerCategory) return false;
+  if (impostor() ? (s.category >= kPairs || s.word > 1 || s.opt.lastGuess)
+                 : (s.category >= kCategories || s.word >= kWordsPerCategory))
+    return false;
   if (s.opt.rounds < 1 || s.opt.rounds > 5 || s.voteRound < 1 || s.voteRound > 2) return false;
   if (s.spy < 0 || s.spy >= kMaxPlayers || !hasPid(s.seated, s.spy)) return false;
   if (s.first < kNobody || s.first >= kMaxPlayers || s.outNow < kNobody || s.outNow >= kMaxPlayers ||

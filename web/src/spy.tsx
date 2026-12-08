@@ -1,15 +1,30 @@
-// Who's the Spy, seated player screens. The spy's card has the same layout as
-// everyone else's (role, a word line, a description), so a glance at a phone
-// gives nothing away; the word itself stays behind a hold.
+// Who's the Spy and Impostor Word, seated player screens. The spy's card has
+// the same layout as everyone else's (role, a word line, a description), so a
+// glance at a phone gives nothing away; the word itself stays behind a hold.
+// In Impostor Word nobody knows their role, so the card shows only a word.
 
 import type { ComponentChildren } from 'preact';
 import { ClueOrder, GuessWait, PhaseHeader, SeatList, SpyReveal, TallyView, Winner } from './board';
-import { spyCategory, spyWord, t, tOr } from './i18n';
+import { impostorWord, spyCategory, spyWord, t, tOr } from './i18n';
 import type { GameView, SpyGuess } from './types';
 import { Countdown, Hold, roleName, useApp } from './ui';
 import { TargetGrid } from './vampires';
 
 function SecretFace({ g }: { g: GameView }) {
+  if (g.id === 'impostor') {
+    const secret = g.secret ?? {};
+    return (
+      <div class={`role-face ${g.role ?? ''}`}>
+        {g.role && <strong class="role-name">{roleName(g.role)}</strong>}
+        {secret.pair !== undefined && secret.side !== undefined && (
+          <p class="secret-word">
+            {t('yourWord')}: <strong>{impostorWord(secret.pair, secret.side)}</strong>
+          </p>
+        )}
+        <p class="muted small">{t('roleDesc_impostorGame')}</p>
+      </div>
+    );
+  }
   const role = g.role ?? '';
   const secret = g.secret ?? {};
   const category = secret.category;
@@ -37,7 +52,7 @@ function RolePhase({ g }: { g: GameView }) {
   const { send } = useApp();
   return (
     <>
-      <Hold class="role-card" label={t('holdToSee')}>
+      <Hold class="role-card" label={t(g.id === 'impostor' ? 'holdWord' : 'holdToSee')}>
         <SecretFace g={g} />
       </Hold>
       <button class="primary" disabled={!!g.acked} onClick={() => send({ t: 'ack', phaseId: g.phaseId })}>
@@ -72,7 +87,7 @@ function Vote({ g }: { g: GameView }) {
   if (!vote) return null;
   return (
     <section class="card stack">
-      <h2>{vote.round > 1 ? t('runoffTitle') : t('spyVoteTitle')}</h2>
+      <h2>{vote.round > 1 ? t('runoffTitle') : t(g.id === 'impostor' ? 'impostorVoteTitle' : 'spyVoteTitle')}</h2>
       {g.alive !== false ? (
         <>
           <TargetGrid
@@ -148,7 +163,7 @@ export function SpyScreen({ g }: { g: GameView }) {
       body = <Vote g={g} />;
       break;
     case 'verdict':
-      body = <TallyView tally={g.tally} game="spy" />;
+      body = <TallyView tally={g.tally} game={g.id} />;
       break;
     case 'guess':
       body = <Guess g={g} guess={g.guess} />;
@@ -164,14 +179,14 @@ export function SpyScreen({ g }: { g: GameView }) {
       </section>
       {g.alive === false && g.phase !== 'end' && g.guess?.spy !== view.me && <p class="notice">{t('outPlayer')}</p>}
       {body}
-      {g.role && g.phase !== 'role' && g.phase !== 'end' && (
+      {(g.role || g.secret) && g.phase !== 'role' && g.phase !== 'end' && (
         <Hold class="role-mini" label={t('holdWord')}>
           <SecretFace g={g} />
         </Hold>
       )}
       {g.phase !== 'role' && (
         <section class="card">
-          <SeatList seats={g.players} hideLiving={g.alive !== false && g.phase !== 'end'} game="spy" />
+          <SeatList seats={g.players} hideLiving={g.alive !== false && g.phase !== 'end'} game={g.id} />
         </section>
       )}
     </div>

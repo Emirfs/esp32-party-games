@@ -1,10 +1,16 @@
 #pragma once
 
-// Who's the Spy: rules in docs/design.md section 9, messages and views in
-// docs/protocol.md. Everyone but the spy gets the same secret word; the box
-// only knows words by index (category, word), the phones translate them
-// (SPY_WORDS in web/src/i18n.ts). All state is indexed by pid and kept in one
-// trivially copyable struct, like Vampires.
+// Who's the Spy and its variant Impostor Word: rules in docs/design.md
+// sections 9 and 11, messages and views in docs/protocol.md.
+//
+// Spy: everyone but the spy gets the same secret word; the spy sees only the
+// category. Impostor: everyone gets a word from a pair of similar words; the
+// impostor gets the other one and, unlike the spy, does not know it. The two
+// share clues, votes, rounds and the win check; the impostor has no guess.
+//
+// The box only knows words by index, the phones translate them (SPY_WORDS and
+// IMPOSTOR_PAIRS in web/src/i18n.ts). All state is indexed by pid and kept in
+// one trivially copyable struct, like Vampires.
 
 #include <cstdint>
 #include <type_traits>
@@ -15,9 +21,14 @@ class Spy : public Game {
  public:
   enum class Role : uint8_t { Civilian, Spy };
   enum class Phase : uint8_t { Role, Clues, Vote, Verdict, Guess, End };
-  enum class Winner : uint8_t { None, Civilians, Spy };
+  enum class Winner : uint8_t { None, Civilians, Spy };  // Spy = the spy or the impostor
+  enum class Variant : uint8_t { Spy, Impostor };
 
   static constexpr GameInfo kInfo{"spy", 4, 15};
+  static constexpr GameInfo kImpostorInfo{"impostor", 4, 15};
+
+  // Impostor word pairs: must match IMPOSTOR_PAIRS in web/src/i18n.ts.
+  static constexpr int kPairs = 40;
 
   // Word table shape: must match SPY_WORDS in web/src/i18n.ts (both languages).
   static constexpr int kCategories = 6;
@@ -30,9 +41,10 @@ class Spy : public Game {
   static constexpr uint32_t kVerdictMs = 8000;
   static constexpr uint32_t kGuessMs = 30000;
 
-  explicit Spy(GameHost& host);
+  explicit Spy(GameHost& host, Variant variant = Variant::Spy);
 
-  const GameInfo& info() const override { return kInfo; }
+  const GameInfo& info() const override { return variant_ == Variant::Impostor ? kImpostorInfo : kInfo; }
+  Variant variant() const { return variant_; }
   const char* setup(PlayerMask players, const json::Value& options) override;
   const char* onAction(int pid, const json::Value& msg) override;
   void onTimer() override;
@@ -80,8 +92,8 @@ class Spy : public Game {
     bool runoff;        // verdict: round 1 was tied, round 2 follows
     uint8_t voteRound;  // 1, or 2 for the runoff among the tied
     uint8_t round;      // clue round, 1-based
-    uint8_t category;
-    uint8_t word;
+    uint8_t category;  // Impostor: the word pair
+    uint8_t word;      // Impostor: the civilians' side of the pair (0/1)
     int8_t spy;     // pid
     int8_t first;   // pid who gives the first clue this round
     int8_t outNow;  // this verdict's voted-out player, -1 = nobody
@@ -125,5 +137,10 @@ class Spy : public Game {
   void writeGuess(json::Writer& w) const;
   void writeWinner(json::Writer& w) const;
 
+  bool impostor() const { return variant_ == Variant::Impostor; }
+  // The pair side (0/1) a player's word is on (Impostor only).
+  int sideOf(int pid) const { return pid == s_.spy ? 1 - s_.word : s_.word; }
+
+  const Variant variant_;
   State s_;
 };
