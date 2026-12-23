@@ -69,6 +69,7 @@ export interface VampiresOptions {
   revealRole: boolean;
   ghostsSeeRoles: boolean;
   suspicion: boolean;
+  jester: boolean;
   discussionSec: number;
   voteSec: number;
 }

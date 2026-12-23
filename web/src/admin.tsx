@@ -18,8 +18,8 @@ interface OptionSpec {
 /** Each game's start options; a game missing here starts with the box's defaults. */
 const OPTION_SPECS: Record<string, OptionSpec> = {
   vampires: {
-    defaults: { revealRole: true, ghostsSeeRoles: true, suspicion: true, discussionSec: 180, voteSec: 60 },
-    flags: ['revealRole', 'ghostsSeeRoles', 'suspicion'],
+    defaults: { revealRole: true, ghostsSeeRoles: true, suspicion: true, jester: false, discussionSec: 180, voteSec: 60 },
+    flags: ['revealRole', 'ghostsSeeRoles', 'suspicion', 'jester'],
     numbers: [
       ['discussionSec', 30, 600, 30],
       ['voteSec', 20, 180, 10],

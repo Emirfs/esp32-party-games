@@ -148,12 +148,21 @@ telefonundaki anlatım tarayıcının konuşma sentezini kullanır; kutu hoparl�
 
 ## 8. Vampir Köylü kuralları
 
-**Roller:** Vampir, Köylü, Doktor, Gözcü. Sonra: Avcı, Soytarı, Âşıklar.
+**Roller:** Vampir, Köylü, Doktor, Gözcü ve isteğe bağlı Soytarı. Sonra: Avcı, Âşıklar.
 
 | Oyuncu | 5–6 | 7–9 | 10–12 | 13–15 |
 |---|---|---|---|---|
 | Vampir | 1 | 2 | 3 | 3 |
 | Doktor + Gözcü | 1 + 1 | 1 + 1 | 1 + 1 | 1 + 1 |
+| Soytarı (ayar, varsayılan kapalı) | – | 1 | 1 | 1 |
+
+**Soytarı:** ayar açıksa ve 7+ oyuncu varsa bir köylünün yerine Soytarı
+dağıtılır. Soytarı asılırsa tek başına kazanır: oyun o hükümde biter, diğer
+herkes kaybeder. Başka her durumda (gece öldürülürse, sonda hayattaysa) hangi
+taraf kazanırsa kazansın Soytarı kaybeder. Gece köylü gibi bir şüpheli işaretler
+(işareti şüphe dağılımına sayılır), gözcü onu "vampir değil" görür ve
+vampirlerin kazanma hesabında "diğerleri" arasında sayılır. Rolü diğerleri gibi
+görünür: hükümde (açıklama ayarıyla), ruhlara ve oyun sonunda.
 
 **Akış:** `LOBİ → ROL KARTI → GECE → ŞAFAK → TARTIŞMA → OYLAMA → HÜKÜM → (GECE | SONUÇ)`
 
@@ -172,7 +181,8 @@ telefonundaki anlatım tarayıcının konuşma sentezini kullanır; kutu hoparl�
   kadar gizli, sonra açık gösterilir. En çok oy alan linç edilir; eşitlikte
   yalnız berabere kalanlarla bir tur daha, yine eşitse linç yok.
 - **Hüküm:** linç edilenin rolü açıklanır (ayar, varsayılan açık).
-- **Kazanma:** tüm vampirler ölünce köy; yaşayan vampir ≥ yaşayan diğerleri olunca vampirler.
+- **Kazanma:** asılan Soytarı tek başına kazanır (önce, hükümde bakılır); tüm
+  vampirler ölünce köy; yaşayan vampir ≥ yaşayan diğerleri olunca vampirler.
 - **Ölüler** ruh olur; ayar açıksa (varsayılan) tüm rolleri görür, müdahale edemez.
 
 ## 9. Casus Kim? kuralları

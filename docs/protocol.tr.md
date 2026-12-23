@@ -126,13 +126,15 @@ Başlatma ayarları (eksik ya da aralık dışı → varsayılan):
 | `revealRole` (linç edilen oyuncunun rolü gösterilir) | `true` | bool |
 | `ghostsSeeRoles` | `true` | bool |
 | `suspicion` (şafakta köylülerin şüphe sayıları gösterilir) | `true` | bool |
+| `jester` (7+ oyuncuda bir köylü Soytarı olur) | `false` | bool |
 | `discussionSec` | `180` | 30–600 |
 | `voteSec` | `60` | 20–180 |
 
 Fazlar: `role` → `night` → `dawn` → `discussion` → `vote` → `verdict` → `night`
 … → `end`. Eşit biten oylama `vote` → `verdict` (`runoff: true` ile) → `vote`
 (2. tur) → `verdict` şeklinde ilerler. Roller: `vampire`, `villager`, `doctor`,
-`seer`. Süreler: rol kartı ≤ 90 sn, gece 25–60 sn, şafak 8 sn, tartışma ve oylama
+`seer`, `jester` (gece görevi `suspect`, `seen` içinde `vampire: false`). Soytarının
+asıldığı `verdict` `winner: "jester"` ile `end`'e geçer. Süreler: rol kartı ≤ 90 sn, gece 25–60 sn, şafak 8 sn, tartışma ve oylama
 ayarlardan, hüküm 8 sn. Yöneticinin `skip`'i `night` ve `end` dışındaki her fazda çalışır.
 
 Özel görünüm (`game`):
@@ -144,7 +146,7 @@ ayarlardan, hüküm 8 sn. Yöneticinin `skip`'i `night` ve `end` dışındaki he
   "phaseId": 7,
   "round": 2,              // night number, 1-based
   "seated": true,          // false: spectator (only id/phase/phaseId/round/seated/players/winner)
-  "options": {"revealRole": true, "ghostsSeeRoles": true, "suspicion": true, "discussionSec": 180, "voteSec": 60},
+  "options": {"revealRole": true, "ghostsSeeRoles": true, "suspicion": true, "jester": false, "discussionSec": 180, "voteSec": 60},
   "players": [             // everyone in the game
     {"pid": 0, "alive": true, "role": "vampire"}   // "role" only when this phone may know it
   ],
@@ -158,7 +160,7 @@ ayarlardan, hüküm 8 sn. Yöneticinin `skip`'i `night` ve `end` dışındaki he
   "dawn": {"died": 3, "suspicion": [{"pid": 1, "n": 2}]},  // dawn and discussion; died -1 = nobody; suspicion only with the option
   "vote": {"round": 1, "candidates": [0, 1, 4], "mine": -2, "cast": 2, "voters": 6},  // vote; mine -2 = not voted, -1 = nobody
   "tally": {"round": 1, "votes": [{"voter": 0, "target": 4}], "lynched": 4, "role": "vampire", "runoff": false},  // verdict; abstainers are absent; role only with revealRole
-  "winner": "village"      // end only: village | vampires; every role is then in players
+  "winner": "village"      // end only: village | vampires | jester; every role is then in players
 }
 ```
 
@@ -172,7 +174,7 @@ dokundum mu, kaç kişi dokundu); `task` gece ve canlıyken (`kill` | `protect` 
 (`died` -1 = kimse; `suspicion` yalnızca ayar açıkken); `vote` oylamada
 (`mine` -2 = oy vermedim, -1 = kimse); `tally` hükümde (çekimserler yer almaz;
 `role` yalnızca `revealRole` ile); `winner` yalnızca `end`'de (`village` |
-`vampires`; o zaman tüm roller `players` içindedir).
+`vampires` | `jester`; o zaman tüm roller `players` içindedir).
 
 `players` içinde rol görünürlüğü: kendi rolüm; vampirsem diğer vampirler;
 `revealRole` açıksa linç edilenlerin rolleri; ölüysem ve `ghostsSeeRoles`

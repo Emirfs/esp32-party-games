@@ -30,6 +30,7 @@ const char* roleName(Role r) {
     case Role::Vampire: return "vampire";
     case Role::Doctor: return "doctor";
     case Role::Seer: return "seer";
+    case Role::Jester: return "jester";
     case Role::Villager: break;
   }
   return "villager";
@@ -39,6 +40,7 @@ struct Options {
   bool revealRole = true;
   bool ghostsSeeRoles = true;
   bool suspicion = true;
+  bool jester = false;
   int discussionSec = 180;
   int voteSec = 60;
 };
@@ -67,6 +69,7 @@ std::string randomOptions(Rng& r, Options& eff) {
   boolOpt("revealRole", eff.revealRole);
   boolOpt("ghostsSeeRoles", eff.ghostsSeeRoles);
   boolOpt("suspicion", eff.suspicion);
+  boolOpt("jester", eff.jester);
   secOpt("discussionSec", 30, 600, eff.discussionSec);
   secOpt("voteSec", 20, 180, eff.voteSec);
   s += "}";
@@ -111,6 +114,7 @@ struct Match {
       case Role::Vampire: return g->roleOf(t) != Role::Vampire;
       case Role::Doctor: return t != lastProtect;
       case Role::Seer:
+      case Role::Jester:
       case Role::Villager: break;
     }
     return t != actor;
@@ -178,6 +182,7 @@ struct Match {
     TEST_ASSERT_EQUAL(opt.revealRole, v["options"]["revealRole"].boolean(!opt.revealRole));
     TEST_ASSERT_EQUAL(opt.ghostsSeeRoles, v["options"]["ghostsSeeRoles"].boolean(!opt.ghostsSeeRoles));
     TEST_ASSERT_EQUAL(opt.suspicion, v["options"]["suspicion"].boolean(!opt.suspicion));
+    TEST_ASSERT_EQUAL(opt.jester, v["options"]["jester"].boolean(!opt.jester));
     TEST_ASSERT_EQUAL(opt.discussionSec, v["options"]["discussionSec"].integer(-1));
     TEST_ASSERT_EQUAL(opt.voteSec, v["options"]["voteSec"].integer(-1));
     TEST_ASSERT_EQUAL(night, !v["task"].isNull());
@@ -398,6 +403,10 @@ struct Match {
         TEST_ASSERT_EQUAL_UINT32(0, host.timer);
         const int v = aliveRole(Role::Vampire);
         const int others = countPids(g->aliveMask()) - v;
+        const bool jesterLynched =
+            phase == Phase::Verdict && g->lynched() >= 0 && g->roleOf(g->lynched()) == Role::Jester;
+        TEST_ASSERT_EQUAL(jesterLynched, g->winner() == Winner::Jester);
+        if (g->winner() == Winner::Jester) break;
         if (g->winner() == Winner::Village) TEST_ASSERT_EQUAL(0, v);
         else if (g->winner() == Winner::Vampires) TEST_ASSERT_TRUE(v > 0 && v >= others);
         else TEST_FAIL_MESSAGE("end without winner");
@@ -422,12 +431,13 @@ struct Match {
     json::Doc doc;
     TEST_ASSERT_TRUE(doc.parse(options.c_str(), options.size()));
     TEST_ASSERT_NULL(g->setup(seats, doc.root()));
-    int counts[4] = {};
+    int counts[5] = {};
     for (int p = 0; p < kMaxPlayers; ++p)
       if (hasPid(seats, p)) ++counts[static_cast<int>(g->roleOf(p))];
     TEST_ASSERT_EQUAL(Vampires::vampiresFor(n), counts[static_cast<int>(Role::Vampire)]);
     TEST_ASSERT_EQUAL(1, counts[static_cast<int>(Role::Doctor)]);
     TEST_ASSERT_EQUAL(1, counts[static_cast<int>(Role::Seer)]);
+    TEST_ASSERT_EQUAL(opt.jester && n >= Vampires::kJesterMinPlayers ? 1 : 0, counts[static_cast<int>(Role::Jester)]);
     for (int p = 0; p < kMaxPlayers; ++p)
       if (hasPid(seats, p) && g->roleOf(p) == Role::Doctor) doctor = p;
     checkAllViews();
@@ -464,7 +474,11 @@ struct Match {
     TEST_ASSERT_EQUAL_STRING("not_allowed", g->adminSkip());
     for (int p = 0; p < kMaxPlayers; ++p) {
       const bool vampire = g->roleOf(p) == Role::Vampire;
-      const bool expected = hasPid(seats, p) && vampire == (g->winner() == Winner::Vampires);
+      const bool jester = g->roleOf(p) == Role::Jester;
+      const bool jesterWon = g->winner() == Winner::Jester;
+      // A jester wins only when lynched, and then alone.
+      const bool expected =
+          hasPid(seats, p) && (jester || jesterWon ? jester && jesterWon : vampire == (g->winner() == Winner::Vampires));
       TEST_ASSERT_EQUAL(expected, g->won(p));
     }
   }
@@ -474,7 +488,7 @@ struct Match {
 
 void test_random_games() {
   long long steps = 0, accepted = 0, rejected = 0, restores = 0;
-  int maxSteps = 0, villageWins = 0;
+  int maxSteps = 0, villageWins = 0, jesterWins = 0;
   for (int seed = 1; seed <= kGames; ++seed) {
     Match game(static_cast<uint64_t>(seed));
     game.play();
@@ -484,11 +498,13 @@ void test_random_games() {
     restores += game.restores;
     if (game.steps > maxSteps) maxSteps = game.steps;
     if (game.g->winner() == Winner::Village) ++villageWins;
+    if (game.g->winner() == Winner::Jester) ++jesterWins;
   }
-  char summary[200];
+  char summary[240];
   snprintf(summary, sizeof summary,
-           "%d games, %lld steps (max %d), %lld accepted / %lld rejected moves, %lld restores, village won %d",
-           kGames, steps, maxSteps, accepted, rejected, restores, villageWins);
+           "%d games, %lld steps (max %d), %lld accepted / %lld rejected moves, %lld restores, village won %d, "
+           "jester won %d",
+           kGames, steps, maxSteps, accepted, rejected, restores, villageWins, jesterWins);
   TEST_MESSAGE(summary);
 }
 

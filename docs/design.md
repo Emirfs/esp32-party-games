@@ -155,12 +155,22 @@ on the admin phone uses the browser's speech synthesis; the box speaker
 
 (Turkish: *Vampir Köylü*; a Werewolf/Mafia-style game.)
 
-**Roles:** Vampire, Villager, Doctor, Seer. Later: Hunter, Jester, Lovers.
+**Roles:** Vampire, Villager, Doctor, Seer, and the optional Jester. Later: Hunter, Lovers.
 
 | Players | 5–6 | 7–9 | 10–12 | 13–15 |
 |---|---|---|---|---|
 | Vampires | 1 | 2 | 3 | 3 |
 | Doctor + Seer | 1 + 1 | 1 + 1 | 1 + 1 | 1 + 1 |
+| Jester (option, off by default) | – | 1 | 1 | 1 |
+
+**Jester:** with the option on and 7+ players, one villager is dealt the Jester
+instead. The jester wins alone if they get lynched: the game ends at that
+verdict and everyone else loses. Any other way (killed at night, alive at the
+end) the jester loses, whichever side wins. At night the jester marks a suspect
+like a villager (the mark counts in the suspicion distribution), the seer sees
+them as "not a vampire", and they count among "everyone else" for the vampires'
+win. Their role shows like any other: in the verdict (with the reveal option),
+to ghosts and at the end.
 
 **Flow:** `LOBBY → ROLE CARD → NIGHT → DAWN → DISCUSSION → VOTE → VERDICT → (NIGHT | RESULT)`
 
@@ -183,8 +193,9 @@ on the admin phone uses the browser's speech synthesis; the box speaker
   most votes is lynched; on a tie, one more round among the tied only, and if it
   is still tied nobody is lynched.
 - **Verdict:** the lynched player's role is revealed (option, on by default).
-- **Win:** the village wins when every vampire is dead; the vampires win when
-  living vampires ≥ everyone else alive.
+- **Win:** a lynched jester wins alone (checked first, at the verdict); the
+  village wins when every vampire is dead; the vampires win when living
+  vampires ≥ everyone else alive.
 - **The dead** become ghosts; with the option on (default) they see every role and cannot interfere.
 
 ## 9. Who's the Spy rules

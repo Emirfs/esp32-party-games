@@ -64,6 +64,14 @@ void skipTo(Vampires& g, Phase target) {
   TEST_ASSERT_EQUAL(static_cast<int>(target), static_cast<int>(g.phase()));
 }
 
+// Every living player votes for `target`; the tally follows.
+void lynchByAll(Vampires& g, int target) {
+  for (int p = 0; p < kMaxPlayers; ++p)
+    if (hasPid(g.aliveMask(), p)) TEST_ASSERT_NULL(vote(g, p, target));
+  TEST_ASSERT_EQUAL(static_cast<int>(Phase::Verdict), static_cast<int>(g.phase()));
+  TEST_ASSERT_EQUAL(target, g.lynched());
+}
+
 // Ends the night by firing the timer (25 s, then 60 s if needed).
 void endNight(FakeHost& host, Vampires& g) {
   for (int i = 0; i < 2 && g.phase() == Phase::Night; ++i) TEST_ASSERT_TRUE(host.fire(g));
@@ -525,6 +533,144 @@ void test_vampires_win() {
   TEST_ASSERT_FALSE(g.won(9));
 }
 
+// ---------------------------------------------------------------- jester
+
+void test_jester_dealing() {
+  for (int n = 5; n <= 15; ++n) {
+    for (uint64_t seed = 1; seed <= 10; ++seed) {
+      for (int withOption = 0; withOption < 2; ++withOption) {
+        FakeHost host(seed);
+        Vampires g(host);
+        TEST_ASSERT_NULL(setupWith(g, firstN(n), withOption ? "{\"jester\":true}" : "{}"));
+        int counts[5] = {};
+        for (int p = 0; p < n; ++p) ++counts[static_cast<int>(g.roleOf(p))];
+        const int jesters = withOption && n >= Vampires::kJesterMinPlayers ? 1 : 0;
+        TEST_ASSERT_EQUAL(jesters, counts[static_cast<int>(Role::Jester)]);
+        TEST_ASSERT_EQUAL(Vampires::vampiresFor(n), counts[static_cast<int>(Role::Vampire)]);
+        TEST_ASSERT_EQUAL(1, counts[static_cast<int>(Role::Doctor)]);
+        TEST_ASSERT_EQUAL(1, counts[static_cast<int>(Role::Seer)]);
+        TEST_ASSERT_EQUAL(n - Vampires::vampiresFor(n) - 2 - jesters, counts[static_cast<int>(Role::Villager)]);
+        json::Doc doc;
+        parse(doc, privateViewOf(g, 0));
+        TEST_ASSERT_EQUAL(withOption == 1, doc.root()["options"]["jester"].boolean(withOption == 0));
+      }
+    }
+  }
+}
+
+void test_jester_lynched_wins_alone() {
+  FakeHost host;
+  Vampires g(host);
+  setupWith(g, firstN(7), "{\"jester\":true}");
+  const int j = findRole(g, Role::Jester);
+  const int s = findRole(g, Role::Seer);
+  const int a = findRole(g, Role::Villager, 0);
+  TEST_ASSERT_TRUE(j >= 0);
+  g.adminSkip();
+
+  // Night: the jester's task looks exactly like a villager's.
+  json::Doc doc;
+  parse(doc, privateViewOf(g, j));
+  TEST_ASSERT_EQUAL_STRING("jester", doc.root()["role"].str());
+  TEST_ASSERT_EQUAL_STRING("suspect", doc.root()["task"]["kind"].str());
+  TEST_ASSERT_EQUAL(6, static_cast<int>(doc.root()["task"]["targets"].size()));
+  TEST_ASSERT_FALSE(arrayHas(doc.root()["task"]["targets"], j));
+  TEST_ASSERT_EQUAL_STRING("bad_target", act(g, j, j));
+  TEST_ASSERT_NULL(act(g, j, a));
+  TEST_ASSERT_NULL(act(g, s, j));
+  endNight(host, g);
+  TEST_ASSERT_EQUAL(-1, g.died());
+  parse(doc, privateViewOf(g, s));
+  TEST_ASSERT_EQUAL(j, doc.root()["seen"][size_t{0}]["pid"].integer(-1));
+  TEST_ASSERT_FALSE(doc.root()["seen"][size_t{0}]["vampire"].boolean(true));
+  const json::Value suspicion = doc.root()["dawn"]["suspicion"];
+  TEST_ASSERT_EQUAL(1, static_cast<int>(suspicion.size()));
+  TEST_ASSERT_EQUAL(a, suspicion[size_t{0}]["pid"].integer(-1));
+  TEST_ASSERT_EQUAL(1, suspicion[size_t{0}]["n"].integer(0));
+
+  skipTo(g, Phase::Vote);
+  lynchByAll(g, j);
+  parse(doc, privateViewOf(g, a));
+  TEST_ASSERT_EQUAL_STRING("jester", doc.root()["tally"]["role"].str());
+  TEST_ASSERT_EQUAL_STRING("jester", shownRole(doc.root(), j));
+  TEST_ASSERT_FALSE(g.finished());
+  TEST_ASSERT_TRUE(host.fire(g));
+  TEST_ASSERT_TRUE(g.finished());
+  TEST_ASSERT_EQUAL(static_cast<int>(Vampires::Winner::Jester), static_cast<int>(g.winner()));
+  for (int p = 0; p < 7; ++p) TEST_ASSERT_EQUAL(p == j, g.won(p));
+  parse(doc, privateViewOf(g, a));
+  TEST_ASSERT_EQUAL_STRING("jester", doc.root()["winner"].str());
+  json::Doc board;
+  parse(board, boardViewOf(g));
+  TEST_ASSERT_EQUAL_STRING("jester", board.root()["winner"].str());
+}
+
+void test_jester_killed_at_night_does_not_win() {
+  FakeHost host;
+  Vampires g(host);
+  setupWith(g, firstN(7), "{\"jester\":true}");
+  const int v1 = findRole(g, Role::Vampire, 0);
+  const int v2 = findRole(g, Role::Vampire, 1);
+  const int j = findRole(g, Role::Jester);
+  const int a = findRole(g, Role::Villager, 0);
+  g.adminSkip();
+  act(g, v1, j);
+  act(g, v2, j);
+  endNight(host, g);
+  TEST_ASSERT_EQUAL(j, g.died());
+  TEST_ASSERT_TRUE(host.fire(g));
+  TEST_ASSERT_EQUAL(static_cast<int>(Phase::Discussion), static_cast<int>(g.phase()));
+
+  // A dead jester's ghost sees every role (option on by default).
+  json::Doc doc;
+  parse(doc, privateViewOf(g, j));
+  TEST_ASSERT_EQUAL_STRING("vampire", shownRole(doc.root(), v1));
+
+  skipTo(g, Phase::Vote);
+  lynchByAll(g, v1);
+  TEST_ASSERT_TRUE(host.fire(g));
+  endNight(host, g);
+  skipTo(g, Phase::Vote);
+  lynchByAll(g, v2);
+  TEST_ASSERT_TRUE(host.fire(g));
+  TEST_ASSERT_TRUE(g.finished());
+  TEST_ASSERT_EQUAL(static_cast<int>(Vampires::Winner::Village), static_cast<int>(g.winner()));
+  TEST_ASSERT_TRUE(g.won(a));
+  TEST_ASSERT_FALSE(g.won(j));
+  TEST_ASSERT_FALSE(g.won(v1));
+}
+
+void test_jester_counts_against_vampire_parity() {
+  FakeHost host;
+  Vampires g(host);
+  setupWith(g, firstN(7), "{\"jester\":true}");
+  const int v1 = findRole(g, Role::Vampire, 0);
+  const int v2 = findRole(g, Role::Vampire, 1);
+  const int d = findRole(g, Role::Doctor);
+  const int s = findRole(g, Role::Seer);
+  const int j = findRole(g, Role::Jester);
+  const int a = findRole(g, Role::Villager, 0);
+  g.adminSkip();
+  act(g, v1, d);
+  act(g, v2, d);
+  endNight(host, g);
+  TEST_ASSERT_EQUAL(d, g.died());
+  skipTo(g, Phase::Vote);
+  lynchByAll(g, s);
+  // Two vampires against jester + two villagers: the game goes on.
+  TEST_ASSERT_TRUE(host.fire(g));
+  TEST_ASSERT_EQUAL(static_cast<int>(Phase::Night), static_cast<int>(g.phase()));
+  act(g, v1, a);
+  act(g, v2, a);
+  endNight(host, g);
+  // Two vampires against jester + one villager: the vampires win.
+  TEST_ASSERT_TRUE(host.fire(g));
+  TEST_ASSERT_TRUE(g.finished());
+  TEST_ASSERT_EQUAL(static_cast<int>(Vampires::Winner::Vampires), static_cast<int>(g.winner()));
+  TEST_ASSERT_TRUE(g.won(v1));
+  TEST_ASSERT_FALSE(g.won(j));
+}
+
 // ---------------------------------------------------------------- views
 
 void test_hidden_information() {
@@ -699,6 +845,10 @@ int main(int, char**) {
   RUN_TEST(test_vampire_tie_is_random);
   RUN_TEST(test_vote_runoff_and_lynch);
   RUN_TEST(test_vampires_win);
+  RUN_TEST(test_jester_dealing);
+  RUN_TEST(test_jester_lynched_wins_alone);
+  RUN_TEST(test_jester_killed_at_night_does_not_win);
+  RUN_TEST(test_jester_counts_against_vampire_parity);
   RUN_TEST(test_hidden_information);
   RUN_TEST(test_ghosts_see_roles);
   RUN_TEST(test_late_and_bad_messages);

@@ -12,9 +12,9 @@
 
 class Vampires : public Game {
  public:
-  enum class Role : uint8_t { Villager, Vampire, Doctor, Seer };
+  enum class Role : uint8_t { Villager, Vampire, Doctor, Seer, Jester };
   enum class Phase : uint8_t { Role, Night, Dawn, Discussion, Vote, Verdict, End };
-  enum class Winner : uint8_t { None, Village, Vampires };
+  enum class Winner : uint8_t { None, Village, Vampires, Jester };
 
   static constexpr GameInfo kInfo{"vampires", 5, 15};
 
@@ -30,6 +30,8 @@ class Vampires : public Game {
 
   // Vampires per player count (doctor and seer are always one each).
   static int vampiresFor(int players);
+  // The optional jester replaces a villager from this many players on.
+  static constexpr int kJesterMinPlayers = 7;
 
   explicit Vampires(GameHost& host);
 
@@ -67,6 +69,7 @@ class Vampires : public Game {
     bool revealRole;
     bool ghostsSeeRoles;
     bool suspicion;
+    bool jester;
     uint16_t discussionSec;
     uint16_t voteSec;
   };
@@ -97,7 +100,7 @@ class Vampires : public Game {
   };
   static_assert(std::is_trivially_copyable<State>::value, "save() copies State as bytes");
 
-  static constexpr uint32_t kSaveVersion = 1;
+  static constexpr uint32_t kSaveVersion = 2;
 
   void enter(Phase phase);
   uint32_t phaseMs() const;
@@ -105,7 +108,7 @@ class Vampires : public Game {
   void endNight();
   void startVote(uint8_t voteRound);
   void tally();
-  // Ends the game if a side has won; returns whether it did.
+  // Ends the game if a side (or a lynched jester) has won; returns whether it did.
   bool checkWin();
   void advance();  // the current phase is over (timer or admin skip)
 

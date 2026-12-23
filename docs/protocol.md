@@ -116,12 +116,15 @@ Start options (missing or out of range → default):
 | `revealRole` (lynched player's role is shown) | `true` | bool |
 | `ghostsSeeRoles` | `true` | bool |
 | `suspicion` (dawn shows villagers' suspicion counts) | `true` | bool |
+| `jester` (with 7+ players one villager becomes the jester) | `false` | bool |
 | `discussionSec` | `180` | 30–600 |
 | `voteSec` | `60` | 20–180 |
 
 Phases: `role` → `night` → `dawn` → `discussion` → `vote` → `verdict` → `night`
 … → `end`. A tied vote goes `vote` → `verdict` (with `runoff: true`) → `vote`
-(round 2) → `verdict`. Roles: `vampire`, `villager`, `doctor`, `seer`. Timers:
+(round 2) → `verdict`. Roles: `vampire`, `villager`, `doctor`, `seer`, `jester`
+(night task `suspect`, `seen` shows `vampire: false`). A `verdict` that lynched
+the jester goes to `end` with `winner: "jester"`. Timers:
 role card ≤ 90 s, night 25–60 s, dawn 8 s, discussion and vote from options,
 verdict 8 s. The admin's `skip` works in every phase except `night` and `end`.
 
@@ -134,7 +137,7 @@ Private view (`game`):
   "phaseId": 7,
   "round": 2,              // night number, 1-based
   "seated": true,          // false: spectator (only id/phase/phaseId/round/seated/players/winner)
-  "options": {"revealRole": true, "ghostsSeeRoles": true, "suspicion": true, "discussionSec": 180, "voteSec": 60},
+  "options": {"revealRole": true, "ghostsSeeRoles": true, "suspicion": true, "jester": false, "discussionSec": 180, "voteSec": 60},
   "players": [             // everyone in the game
     {"pid": 0, "alive": true, "role": "vampire"}   // "role" only when this phone may know it
   ],
@@ -148,7 +151,7 @@ Private view (`game`):
   "dawn": {"died": 3, "suspicion": [{"pid": 1, "n": 2}]},  // dawn and discussion; died -1 = nobody; suspicion only with the option
   "vote": {"round": 1, "candidates": [0, 1, 4], "mine": -2, "cast": 2, "voters": 6},  // vote; mine -2 = not voted, -1 = nobody
   "tally": {"round": 1, "votes": [{"voter": 0, "target": 4}], "lynched": 4, "role": "vampire", "runoff": false},  // verdict; abstainers are absent; role only with revealRole
-  "winner": "village"      // end only: village | vampires; every role is then in players
+  "winner": "village"      // end only: village | vampires | jester; every role is then in players
 }
 ```
 

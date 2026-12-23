@@ -9,6 +9,7 @@ const char* roleName(Vampires::Role r) {
     case Vampires::Role::Vampire: return "vampire";
     case Vampires::Role::Doctor: return "doctor";
     case Vampires::Role::Seer: return "seer";
+    case Vampires::Role::Jester: return "jester";
     case Vampires::Role::Villager: break;
   }
   return "villager";
@@ -19,6 +20,7 @@ const char* taskName(Vampires::Role r) {
     case Vampires::Role::Vampire: return "kill";
     case Vampires::Role::Doctor: return "protect";
     case Vampires::Role::Seer: return "inspect";
+    case Vampires::Role::Jester:  // same task as a villager: the screen gives nothing away
     case Vampires::Role::Villager: break;
   }
   return "suspect";
@@ -70,6 +72,7 @@ const char* Vampires::setup(PlayerMask players, const json::Value& options) {
   s_.opt.revealRole = boolOption(options["revealRole"], true);
   s_.opt.ghostsSeeRoles = boolOption(options["ghostsSeeRoles"], true);
   s_.opt.suspicion = boolOption(options["suspicion"], true);
+  s_.opt.jester = boolOption(options["jester"], false);
   s_.opt.discussionSec = secOption(options["discussionSec"], 30, 600, 180);
   s_.opt.voteSec = secOption(options["voteSec"], 20, 180, 60);
 
@@ -79,6 +82,7 @@ const char* Vampires::setup(PlayerMask players, const json::Value& options) {
   for (int i = 0; i < vampires; ++i) deck[i] = Role::Vampire;
   deck[vampires] = Role::Doctor;
   deck[vampires + 1] = Role::Seer;
+  if (s_.opt.jester && n >= kJesterMinPlayers) deck[vampires + 2] = Role::Jester;
   host_.rng().shuffle(deck, static_cast<size_t>(n));
 
   int next = 0;
@@ -164,6 +168,7 @@ void Vampires::endNight() {
         if (!known) s_.seen[s_.seenCount++] = static_cast<int8_t>(pick);
         break;
       }
+      case Role::Jester:  // counted like a villager, or the total would give it away
       case Role::Villager: ++s_.suspicion[pick]; break;
       case Role::Vampire: break;
     }
@@ -227,9 +232,12 @@ int Vampires::countRole(PlayerMask m, Role r) const {
 }
 
 bool Vampires::checkWin() {
+  // The jester counts among "everyone else" for the parity rule.
   const int vampires = countRole(s_.alive, Role::Vampire);
   const int others = countPids(s_.alive) - vampires;
-  if (vampires == 0) s_.winner = Winner::Village;
+  if (s_.phase == Phase::Verdict && s_.lynchedNow >= 0 && s_.role[s_.lynchedNow] == Role::Jester)
+    s_.winner = Winner::Jester;
+  else if (vampires == 0) s_.winner = Winner::Village;
   else if (vampires >= others) s_.winner = Winner::Vampires;
   else return false;
   enter(Phase::End);
@@ -304,6 +312,7 @@ bool Vampires::validNightTarget(int pid, int target) const {
     case Role::Vampire: return s_.role[target] != Role::Vampire;
     case Role::Doctor: return target != s_.lastProtect;
     case Role::Seer:
+    case Role::Jester:
     case Role::Villager: break;
   }
   return target != pid;
@@ -352,6 +361,9 @@ const char* Vampires::onVote(int pid, int target) {
 
 bool Vampires::won(int pid) const {
   if (s_.phase != Phase::End || !hasPid(s_.seated, pid) || s_.winner == Winner::None) return false;
+  // The jester wins only by being lynched, and then alone.
+  if (s_.role[pid] == Role::Jester || s_.winner == Winner::Jester)
+    return s_.role[pid] == Role::Jester && s_.winner == Winner::Jester;
   return (s_.role[pid] == Role::Vampire) == (s_.winner == Winner::Vampires);
 }
 
@@ -415,8 +427,11 @@ void Vampires::writeTally(json::Writer& w) const {
 }
 
 void Vampires::writeWinner(json::Writer& w) const {
-  if (s_.phase == Phase::End)
-    w.field("winner", s_.winner == Winner::Vampires ? "vampires" : "village");
+  if (s_.phase != Phase::End) return;
+  const char* name = "village";
+  if (s_.winner == Winner::Vampires) name = "vampires";
+  else if (s_.winner == Winner::Jester) name = "jester";
+  w.field("winner", name);
 }
 
 void Vampires::privateView(int pid, json::Writer& w) const {
@@ -439,6 +454,7 @@ void Vampires::privateView(int pid, json::Writer& w) const {
       .field("revealRole", s_.opt.revealRole)
       .field("ghostsSeeRoles", s_.opt.ghostsSeeRoles)
       .field("suspicion", s_.opt.suspicion)
+      .field("jester", s_.opt.jester)
       .field("discussionSec", static_cast<int>(s_.opt.discussionSec))
       .field("voteSec", static_cast<int>(s_.opt.voteSec))
       .endObject();
@@ -534,12 +550,12 @@ bool Vampires::load(const uint8_t* data, size_t len) {
   if (header[0] != kSaveVersion || header[1] != sizeof(State)) return false;
   State s;
   memcpy(&s, data + sizeof header, sizeof s);
-  if (s.phase > Phase::End || s.winner > Winner::Vampires || s.seenCount > kMaxPlayers) return false;
+  if (s.phase > Phase::End || s.winner > Winner::Jester || s.seenCount > kMaxPlayers) return false;
   if (s.lastProtect < kNobody || s.lastProtect >= kMaxPlayers || s.died < kNobody ||
       s.died >= kMaxPlayers || s.lynchedNow < kNobody || s.lynchedNow >= kMaxPlayers)
     return false;
   for (int p = 0; p < kMaxPlayers; ++p) {
-    if (s.role[p] > Role::Seer || s.pick[p] < kNobody || s.pick[p] >= kMaxPlayers ||
+    if (s.role[p] > Role::Jester || s.pick[p] < kNobody || s.pick[p] >= kMaxPlayers ||
         s.vote[p] < kNoVote || s.vote[p] >= kMaxPlayers)
       return false;
   }
