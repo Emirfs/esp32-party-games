@@ -1,6 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { Board } from './board';
-import { t } from './i18n';
+import { isKey, type Key, t, tOr } from './i18n';
 import type { Player } from './types';
 import { Avatar, useApp } from './ui';
 
@@ -56,6 +56,38 @@ function RosterSeat({ p }: { p: Player }) {
   );
 }
 
+/** The rule lines of a game, `howTo_<id>_1`, `_2`, …; empty if it has none. */
+function howToLines(gameId: string): Key[] {
+  const lines: Key[] = [];
+  for (let n = 1; ; ++n) {
+    const key = `howTo_${gameId}_${n}`;
+    if (!isKey(key)) return lines;
+    lines.push(key);
+  }
+}
+
+/** Short rules of every game the box offers, all collapsed until tapped. */
+function HowToPlay() {
+  const { view } = useApp();
+  const games = view.games.map((g) => ({ id: g.id, lines: howToLines(g.id) })).filter((g) => g.lines.length > 0);
+  if (games.length === 0) return null;
+  return (
+    <details class="card">
+      <summary>{t('howTo')}</summary>
+      {games.map((g) => (
+        <details key={g.id} class="how-to">
+          <summary>{tOr(`game_${g.id}`, g.id)}</summary>
+          <ul>
+            {g.lines.map((key) => (
+              <li key={key}>{t(key)}</li>
+            ))}
+          </ul>
+        </details>
+      ))}
+    </details>
+  );
+}
+
 export function Lobby({ onEditProfile }: { onEditProfile: () => void }) {
   const { view, send } = useApp();
   const me = view.players.find((p) => p.pid === view.me);
@@ -103,6 +135,8 @@ export function Lobby({ onEditProfile }: { onEditProfile: () => void }) {
           {!view.isAdmin && view.admin >= 0 && <p class="muted small">{t('waitAdmin')}</p>}
         </section>
       )}
+
+      <HowToPlay />
 
       <section class="card">
         <h2>
