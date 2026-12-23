@@ -78,11 +78,13 @@ export function canSpeak(): boolean {
   return 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
 }
 
+const SPEECH_LOCALES: Record<Lang, string> = { en: 'en-US', tr: 'tr-TR', de: 'de-DE' };
+
 export function speak(text: string, lang: Lang): void {
   if (!canSpeak()) return;
   try {
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = lang === 'tr' ? 'tr-TR' : 'en-US';
+    u.lang = SPEECH_LOCALES[lang];
     speechSynthesis.cancel();
     speechSynthesis.speak(u);
   } catch {

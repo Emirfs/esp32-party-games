@@ -18,7 +18,7 @@ tarzı); 4–15 kişilik iki kelime oyunu **Casus Kim?** ve **Sahtekâr Kelime**
 3–15 kişilik hızlı oylama oyunu **Kim Yapar?**; ve yazılı cevaplı iki oyun,
 **Kim Yazdı?** (4–12) ile **Aynı Kafa** (3–15). Roller, gizli kelimeler, gece
 hamleleri ve oylar kutuda tutulur; kimse başkasının kartını göremez, kimsenin
-anlatıcı olması gerekmez. Arayüz İngilizce ve Türkçe.
+anlatıcı olması gerekmez. Arayüz İngilizce, Türkçe ve Almanca.
 
 ## Hızlı başlangıç (2 dakika)
 
@@ -142,7 +142,7 @@ içinde `npm run dev` çalıştırın.
 
 ## Diller
 
-Arayüz telefonun dili Türkçeyse Türkçe, değilse İngilizce açılır; EN/TR
+Arayüz telefonun dili Türkçe ya da Almancaysa o dilde, değilse İngilizce açılır; EN/TR/DE
 düğmeleri değiştirir. Metinler `web/src/i18n.ts` içinde. Belgeler İngilizce
 yazılır; rehberlerin ve kuralların Türkçe çevirileri yanlarında durur (`*.tr.md`).
 

@@ -4,9 +4,9 @@
 
 An offline, app-free party game box on an ESP32-S3. Open source (MIT): one
 firmware for every board, every add-on optional, so anyone can build it with
-the board they have. The UI is English and Turkish: it opens in Turkish when the
-phone's language is Turkish, otherwise in English, and players can switch with
-the EN/TR buttons.
+the board they have. The UI is English, Turkish and German: it opens in the
+phone's language when that is Turkish or German, otherwise in English, and
+players can switch with the EN/TR/DE buttons.
 
 ## 1. Two setups, one firmware
 
@@ -233,7 +233,7 @@ on by default) or nothing.
 (Turkish: *Kim Yapar?*; a light voting game for 3–15 players, no roles.)
 
 - **Question:** each round the box picks a question not asked yet in this game
-  from a built-in bilingual list ("Who is most likely to become famous?").
+  from a built-in list ("Who is most likely to become famous?").
 - **Vote:** everyone secretly picks a player (themselves too). 30 s by default;
   the votes are revealed as soon as everyone has voted.
 - **Results:** how many votes each player got and who got the most. Everyone
@@ -249,7 +249,7 @@ on by default) or nothing.
 
 (Turkish: *Sahtekâr Kelime*; a variant of Who's the Spy for 4–15 players.)
 
-- **Words:** the box picks a pair of similar words from a built-in bilingual
+- **Words:** the box picks a pair of similar words from a built-in
   list (cat/tiger, tea/coffee, 40 pairs). Everyone gets one side of the pair;
   the impostor gets the other side.
 - **Nobody knows their role.** The card shows only a word, so the impostor
@@ -265,7 +265,7 @@ on by default) or nothing.
 (Turkish: *Aynı Kafa*; 3–15 players, no roles.)
 
 - **Question:** each round asks for one short thing ("A fruit"), from a
-  built-in bilingual list of 40, or typed by the admin (see below).
+  built-in list of 40, or typed by the admin (see below).
 - **Write:** everyone types an answer (up to 24 characters) without seeing the
   others'. 30 s by default; it ends early once everyone has answered.
 - **Reveal:** equal answers are grouped, ignoring case, Turkish letters and
@@ -279,7 +279,7 @@ on by default) or nothing.
 (Turkish: *Kim Yazdı?*; 4–12 players, no roles.)
 
 - **Question:** an open question ("The worst gift you could get"), from a
-  built-in bilingual list of 30, or typed by the admin.
+  built-in list of 30, or typed by the admin.
 - **Write:** everyone types an answer (up to 40 characters). 60 s by default.
 - **Guess:** the box shows every answer, shuffled and without names. For each
   answer but your own, pick who wrote it. 60 s by default; it ends early once

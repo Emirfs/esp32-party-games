@@ -84,6 +84,7 @@
       <div class="lang" role="group" aria-label="Language">
         <button data-lang="en">EN</button>
         <button data-lang="tr">TR</button>
+        <button data-lang="de">DE</button>
       </div>
       <div class="die" aria-hidden="true">🎲</div>
       <h1>Party Games</h1>
@@ -104,12 +105,18 @@
           play: 'Oyuna gir',
           closed: 'Bu pencere kapanırsa tarayıcıda <code>http://192.168.4.1</code> adresini aç.',
         },
+        de: {
+          joined: 'Du bist im WLAN der Box. Es gibt kein Internet; die Spiele laufen in diesem Netz.',
+          play: 'Spielen',
+          closed: 'Falls sich dieses Fenster schließt, öffne <code>http://192.168.4.1</code> im Browser.',
+        },
       };
       var saved = null;
       try {
         saved = localStorage.getItem('pg.lang');
       } catch (e) {}
-      var lang = saved === 'en' || saved === 'tr' ? saved : navigator.language.toLowerCase().indexOf('tr') === 0 ? 'tr' : 'en';
+      var phone = navigator.language.toLowerCase().split('-')[0];
+      var lang = STRINGS.hasOwnProperty(saved) ? saved : STRINGS.hasOwnProperty(phone) ? phone : 'en';
 
       function render() {
         document.documentElement.lang = lang;

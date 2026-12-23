@@ -22,7 +22,7 @@ değiştirin.
 | `firmware/src/games/registry.cpp` | Oyunu kaydetme |
 | `firmware/src/CMakeLists.txt` | `games/<id>.cpp` dosyasını `SRCS`'e ekleme |
 | `firmware/test/test_<id>/` | Unity testleri ve bot simülatörü |
-| `web/src/` | Oyunun görünümleri için ekranlar; metinler `web/src/i18n.ts` içinde (`en` ve `tr`) |
+| `web/src/` | Oyunun görünümleri için ekranlar; metinler `web/src/i18n.ts` içinde (`en`, `tr` ve `de`) |
 | `docs/protocol.md` (+ `protocol.tr.md`) | Ayarlar, fazlar, özel görünüm ve masa görünümü |
 
 ## 1. Önce kuralları yazın
@@ -172,7 +172,9 @@ katılmayan üyeler ve yöneticinin masa sekmesi `board` alır.
   görünümün söylediğini çizin, telefonda oyun mantığı tutmayın ve niyetleri
   güncel `phaseId` ile gönderin.
 - Başlatma ayarlarını yöneticinin oyun seçicisine ekleyin.
-- Oyuncunun gördüğü her metin `web/src/i18n.ts` içinde hem `en` hem `tr` olarak eklenir.
+- Oyuncunun gördüğü her metin `web/src/i18n.ts` içinde `en`, `tr` ve `de` olarak eklenir.
+- Aynı yere 4–6 kısa kural satırı da ekleyin (`howTo_<id>_1`, `_2`, …): lobi
+  bunları "Nasıl oynanır?" kartında gösterir.
 - Kartsız deneyin: `cd firmware && pio run -e host`, sonra `cd ../web && npm run sim`
   ve `PG_BOX=http://localhost:7420 npm run dev`; her oyuncu için bir sekme açın (`?dev=ada`, `?dev=bob`, …).
 
@@ -193,5 +195,5 @@ README'ye ekleyin.
 - [ ] Görünümler sızıntı testinden geçiyor; masa görünümü herkese açık
 - [ ] `registry.cpp` ve `src/CMakeLists.txt` içinde kayıtlı
 - [ ] Unity testleri ve bot simülatörü `pio test -e native` ile geçiyor
-- [ ] Ekranlar ve `en`/`tr` metinleri hazır; hiçbir eklenti olmadan yalın kartta oynanabiliyor
+- [ ] Ekranlar, `en`/`tr`/`de` metinleri ve `howTo_<id>_*` satırları hazır; hiçbir eklenti olmadan yalın kartta oynanabiliyor
 - [ ] `docs/protocol.md` ve `docs/protocol.tr.md` güncellendi

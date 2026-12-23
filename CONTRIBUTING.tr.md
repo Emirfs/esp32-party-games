@@ -39,11 +39,11 @@ klasörünü taşıdıysanız `firmware/.pio` klasörünü silin.
 ## Repo kuralları
 
 - **Önce İngilizce.** Kod, tanımlayıcılar, yorumlar, commit'ler, issue'lar ve PR'lar İngilizcedir.
-- **İki dilli arayüz.** Oyuncunun gördüğü her metin `web/src/i18n.ts` içinde hem
-  `en` hem `tr` olarak eklenir (captive portalın kendi satır içi tablosu
+- **Çok dilli arayüz.** Oyuncunun gördüğü her metin `web/src/i18n.ts` içinde her
+  dile (`en`, `tr`, `de`) eklenir (captive portalın kendi satır içi tablosu
   `web/public/portal.html` içindedir). Varsayılan ve yedek dil İngilizcedir.
-  Türkçe bilmiyor musunuz? En iyi tahmininizi yazın ve PR'da belirtin; bir
-  inceleyen düzeltir.
+  Bu dillerden birini bilmiyor musunuz? En iyi tahmininizi yazın ve PR'da
+  belirtin; bir inceleyen düzeltir.
 - **İki dilli belgeler.** Esas metin İngilizce `X.md`'dir; onu değiştiren commit
   `X.tr.md` çevirisini de günceller (ya da PR'da çeviri için yardım isteyin).
   Planlama belgeleri (yol haritası, duyuru planı, saha testi) yalnızca İngilizcedir.

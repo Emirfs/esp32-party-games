@@ -54,8 +54,8 @@ the phone's OTG auto-off setting and its battery drain.
 
 ### 6. Language
 
-With the phone set to Turkish, the page and portal should open in Turkish,
-otherwise in English. The EN/TR choice should survive a reload and carry over to the portal.
+With the phone set to Turkish or German, the page and portal should open in that
+language, otherwise in English. The EN/TR/DE choice should survive a reload and carry over to the portal.
 
 ## Results
 

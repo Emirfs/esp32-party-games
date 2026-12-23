@@ -36,10 +36,10 @@ delete `firmware/.pio`.
 ## Repo rules
 
 - **English first.** Code, identifiers, comments, commits, issues and PRs are in English.
-- **Bilingual UI.** Every player-facing string goes into both `en` and `tr` in
-  `web/src/i18n.ts` (the captive portal has its own inline table in
+- **Multilingual UI.** Every player-facing string goes into every language (`en`,
+  `tr`, `de`) in `web/src/i18n.ts` (the captive portal has its own inline table in
   `web/public/portal.html`). English is the default and the fallback. Don't speak
-  Turkish? Add your best guess and say so in the PR; a reviewer will fix it.
+  one of them? Add your best guess and say so in the PR; a reviewer will fix it.
 - **Bilingual docs.** English `X.md` is the source of truth; a change to it
   updates `X.tr.md` in the same commit (or ask for help with the translation in the PR).
   Planning docs (roadmap, launch plan, field test) are English only.

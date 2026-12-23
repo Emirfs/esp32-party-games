@@ -22,7 +22,7 @@ Replace it with your own.
 | `firmware/src/games/registry.cpp` | Register the game |
 | `firmware/src/CMakeLists.txt` | Add `games/<id>.cpp` to `SRCS` |
 | `firmware/test/test_<id>/` | Unity tests and a bot simulator |
-| `web/src/` | Screens for your game's views; strings in `web/src/i18n.ts` (`en` and `tr`) |
+| `web/src/` | Screens for your game's views; strings in `web/src/i18n.ts` (`en`, `tr` and `de`) |
 | `docs/protocol.md` (+ `protocol.tr.md`) | Options, phases, private view and board view |
 
 ## 1. Write the rules down first
@@ -169,7 +169,9 @@ and the admin's table tab get `board`.
   the view says, keep no game logic on the phone, and send intents with the
   current `phaseId`.
 - Add the start options to the admin's game picker.
-- Every player-facing string goes into both `en` and `tr` in `web/src/i18n.ts`.
+- Every player-facing string goes into `en`, `tr` and `de` in `web/src/i18n.ts`.
+- Add 4–6 short rule lines `howTo_<id>_1`, `_2`, … there too: the lobby shows
+  them in its "How to play" card.
 - Try it without a board: `cd firmware && pio run -e host`, then `cd ../web && npm run sim`
   and `PG_BOX=http://localhost:7420 npm run dev`, with one tab per player (`?dev=ada`, `?dev=bob`, …).
 
@@ -190,5 +192,5 @@ README.
 - [ ] Views pass the no-leak test; board view is public
 - [ ] Registered in `registry.cpp` and `src/CMakeLists.txt`
 - [ ] Unity tests and bot simulator pass in `pio test -e native`
-- [ ] Screens and `en`/`tr` strings; playable on a bare board with no add-ons
+- [ ] Screens, `en`/`tr`/`de` strings and `howTo_<id>_*` lines; playable on a bare board with no add-ons
 - [ ] `docs/protocol.md` and `docs/protocol.tr.md` updated

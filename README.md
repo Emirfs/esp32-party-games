@@ -16,7 +16,7 @@ for 5–15 players; two word games for 4–15, **Who's the Spy** and **Impostor
 Word**; **Who's Most Likely**, a quick voting game for 3–15; and two games of
 typed answers, **Who Wrote It** (4–12) and **Same Mind** (3–15). Roles, secret words, night moves and
 votes live on the box, so nobody can peek and nobody
-needs to be the narrator. The UI speaks English and Turkish.
+needs to be the narrator. The UI speaks English, Turkish and German.
 
 ## Quick start (2 minutes)
 
@@ -138,8 +138,8 @@ board instead: join its Wi-Fi from your PC and run `npm run dev` in `web/`.
 
 ## Languages
 
-The UI opens in Turkish when the phone's language is Turkish and in English
-otherwise; the EN/TR buttons switch it. Strings live in `web/src/i18n.ts`.
+The UI opens in the phone's language when that is Turkish or German and in
+English otherwise; the EN/TR/DE buttons switch it. Strings live in `web/src/i18n.ts`.
 Docs are written in English; guides and rules have Turkish translations next to
 them (`*.tr.md`).
 

@@ -4,8 +4,8 @@
 
 ESP32-S3 üzerinde, internetsiz ve uygulamasız oynanan masa oyunu kutusu. Açık
 kaynak (MIT): herkes kendi kartıyla kurabilsin diye tek firmware, isteğe bağlı
-donanım. Arayüz İngilizce ve Türkçe: telefonun dili Türkçeyse Türkçe, değilse
-İngilizce açılır; oyuncu EN/TR düğmesiyle değiştirebilir.
+donanım. Arayüz İngilizce, Türkçe ve Almanca: telefonun dili Türkçe ya da
+Almancaysa o dilde, değilse İngilizce açılır; oyuncu EN/TR/DE düğmeleriyle değiştirebilir.
 
 ## 1. İki kurulum, tek firmware
 
@@ -219,7 +219,7 @@ varsayılan açık) ya da hiçbir şey görmez.
 
 (İngilizce: *Who's Most Likely*; 3–15 kişilik, rolsüz, hafif bir oylama oyunu.)
 
-- **Soru:** her turda kutu yerleşik iki dilli listeden bu oyunda henüz sorulmamış
+- **Soru:** her turda kutu yerleşik listeden bu oyunda henüz sorulmamış
   bir soru seçer ("Kim bir gün ünlü olur?").
 - **Oylama:** herkes gizlice bir oyuncu seçer (kendini de seçebilir). Varsayılan
   30 sn; herkes oy verince oylar hemen açılır.
@@ -236,7 +236,7 @@ varsayılan açık) ya da hiçbir şey görmez.
 
 (İngilizce: *Impostor Word*; Casus Kim?'in 4–15 kişilik bir çeşidi.)
 
-- **Kelimeler:** kutu yerleşik iki dilli listeden birbirine benzeyen bir kelime
+- **Kelimeler:** kutu yerleşik listeden birbirine benzeyen bir kelime
   çifti seçer (kedi/kaplan, çay/kahve; 40 çift). Herkes çiftin bir tarafını alır;
   sahtekâr öbür tarafını alır.
 - **Kimse rolünü bilmez.** Kartta yalnızca bir kelime vardır; sahtekâr, ipuçları
@@ -250,7 +250,7 @@ varsayılan açık) ya da hiçbir şey görmez.
 
 (İngilizce: *Same Mind*; 3–15 oyuncu, rol yok.)
 
-- **Soru:** her tur kısa bir şey ister ("Bir meyve"); 40 soruluk yerleşik iki dilli
+- **Soru:** her tur kısa bir şey ister ("Bir meyve"); 40 soruluk yerleşik
   listeden ya da yöneticinin yazdığı bir soru (aşağıya bakın).
 - **Yazma:** herkes diğerlerininkini görmeden bir cevap yazar (en çok 24 karakter).
   Varsayılan 30 sn; herkes cevaplayınca erken biter.
@@ -265,7 +265,7 @@ varsayılan açık) ya da hiçbir şey görmez.
 (İngilizce: *Who Wrote It*; 4–12 oyuncu, rol yok.)
 
 - **Soru:** açık uçlu bir soru ("Alabileceğin en kötü hediye"); 30 soruluk yerleşik
-  iki dilli listeden ya da yöneticinin yazdığı bir soru.
+  listeden ya da yöneticinin yazdığı bir soru.
 - **Yazma:** herkes bir cevap yazar (en çok 40 karakter). Varsayılan 60 sn.
 - **Tahmin:** kutu tüm cevapları karışık ve isimsiz gösterir. Kendi cevabın dışındaki
   her cevap için kimin yazdığını seç. Varsayılan 60 sn; herkes her şeyi tahmin

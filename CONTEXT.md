@@ -7,7 +7,7 @@ runs a SoftAP, sends phones to `http://192.168.4.1` through a captive portal,
 serves the UI as one HTML file embedded in the firmware and runs the game over a
 WebSocket. Reference board: ESP32-S3 N16R8 (DevKitC-1); any S3 with ≥ 8 MB flash
 works. Firmware: PlatformIO + ESP-IDF 5.5 (no Arduino). Web: Vite + Preact +
-TypeScript, UI in English (default) and Turkish. Design and rules:
+TypeScript, UI in English (default), Turkish and German. Design and rules:
 `docs/design.md` (Turkish: `docs/design.tr.md`).
 
 ## File map
@@ -34,8 +34,8 @@ TypeScript, UI in English (default) and Turkish. Design and rules:
 | `web/src/types.ts` | View types | `docs/protocol.md` |
 | `web/src/app.tsx` | Root: link, screen/tab routing, toasts, narration, `#diag` | — |
 | `web/src/{ui,profile,lobby,admin,board,vampires,spy,likely,text,diag,qr}.tsx`, `device.ts` | Shared widgets; screens; per-game start options (`OPTION_SPECS` in `admin.tsx`); QR; keep-awake video, vibration/flash, speech | New game → its screen file and its options in `admin.tsx` |
-| `web/src/i18n.ts` | UI strings `en`/`tr`, language choice (`pg.lang`), Who's the Spy word table `SPY_WORDS`, Impostor Word pairs `IMPOSTOR_PAIRS`, question lists `LIKELY_PROMPTS`, `WROTE_PROMPTS`, `SAME_PROMPTS` | Portal's inline strings; `SPY_WORDS` shape with `Spy::kCategories`/`kWordsPerCategory`; `LIKELY_PROMPTS` length with `Likely::kPrompts`; `IMPOSTOR_PAIRS` length with `Spy::kPairs`; `WROTE_PROMPTS`/`SAME_PROMPTS` lengths with `WhoWrote::kPrompts`/`SameMind::kPrompts` |
-| `web/public/portal.html` | Captive portal page, bilingual, copied verbatim by Vite | `config.h` address, `i18n.ts` language rule |
+| `web/src/i18n.ts` | UI strings `en`/`tr`/`de`, language choice (`pg.lang`), Who's the Spy word table `SPY_WORDS`, Impostor Word pairs `IMPOSTOR_PAIRS`, question lists `LIKELY_PROMPTS`, `WROTE_PROMPTS`, `SAME_PROMPTS` | Portal's inline strings; `SPY_WORDS` shape with `Spy::kCategories`/`kWordsPerCategory`; `LIKELY_PROMPTS` length with `Likely::kPrompts`; `IMPOSTOR_PAIRS` length with `Spy::kPairs`; `WROTE_PROMPTS`/`SAME_PROMPTS` lengths with `WhoWrote::kPrompts`/`SameMind::kPrompts` |
+| `web/public/portal.html` | Captive portal page, in every UI language, copied verbatim by Vite | `config.h` address, `i18n.ts` language rule |
 | `web/scripts/gzip.mjs` | `dist/*.html` → `.html.gz` | `EMBED_FILES` list |
 | `web/scripts/sim.mjs` | Box simulator: serves `dist/`, bridges `/ws` to the host build (`npm run sim`, port 7420) | `firmware/src/host/main.cpp` line protocol |
 | `.github/workflows/ci.yml` | Web build, native tests, host + firmware builds, merged `.bin`; on `v*` tags a Release + Pages flasher | Build commands |

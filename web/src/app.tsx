@@ -7,7 +7,7 @@ import { Board, narration, PhaseHeader, SeatList } from './board';
 import { clientId, initialLinkState, Link, type LinkState } from './connection';
 import { buzz, keepScreenOn, speak } from './device';
 import { Diag } from './diag';
-import { type Lang, lang, setLang, t, tOr } from './i18n';
+import { type Lang, LANGS, lang, setLang, t, tOr } from './i18n';
 import { Lobby } from './lobby';
 import { ProfileScreen } from './profile';
 import { LikelyScreen } from './likely';
@@ -24,7 +24,6 @@ interface Toast {
   text: string;
 }
 
-const LANGS: Lang[] = ['en', 'tr'];
 const TOAST_MS = 3500;
 
 /** Fills in what a box (or a future protocol) might leave out, so screens can trust the shape. */
