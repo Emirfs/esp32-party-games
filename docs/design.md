@@ -73,7 +73,7 @@ be changed. The pins below are defaults for the N16R8 DevKitC-1.
 | 1.3" OLED SH1106 (I2C) | Wi-Fi QR and address on the box | Admin phone shows the QR | SDA 8, SCL 9 |
 | Arcade button | Continue / go to vote; buzzer in quiz games | Admin phone buttons | 10 (to GND, internal pull-up) |
 | LiPo + charger/boost board | Power independent of phone OTG; battery level | USB power from the phone | ADC 1 (100k/100k divider) |
-| NFC sticker (NTAG215) | Tap to open `http://192.168.4.1` | QR / typed address | — (passive) |
+| NFC sticker (NTAG215) | Tap to open `http://192.168.4.1` ([how-to](nfc.md)) | QR / typed address | — (passive) |
 
 Pins to avoid: 0/3/45/46 (strapping; 0 = BOOT button, read-only use),
 19/20 (USB), 26–32 (flash), 33–37 (octal PSRAM), 43/44 (UART log).

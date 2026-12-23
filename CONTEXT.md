@@ -43,6 +43,7 @@ TypeScript, UI in English (default) and Turkish. Design and rules:
 | `docs/design.md` (+ `.tr.md`) | Design, add-on/pin plan, game rules | Translation in the same commit |
 | `docs/protocol.md` (+ `.tr.md`) | WebSocket protocol v1, view schema, game options | Firmware and web in the same commit |
 | `docs/add-a-game.md` (+ `.tr.md`), `CONTRIBUTING.md` (+ `.tr.md`) | Contributor guides | Translation in the same commit |
+| `docs/nfc.md` (+ `.tr.md`) | NFC sticker how-to (passive add-on, no firmware) | Translation in the same commit |
 | `docs/phase0-field-test.md` | Phone field test steps and result tables (English only) | — |
 | `docs/roadmap.md` | Single source for phases, tasks, status and exit criteria (English only) | Tick tasks in the same commit as the work |
 | `docs/launch-plan.md` | Launch prerequisites, channels and order (English only) | — |

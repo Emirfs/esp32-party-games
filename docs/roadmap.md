@@ -89,7 +89,7 @@ Each add-on is off by default, enabled and re-pinned from admin settings, and ha
 - [ ] SH1106 OLED: Wi-Fi QR and address on the box
 - [ ] Arcade button: continue / go to vote
 - [ ] Battery level via ADC
-- [ ] NFC sticker how-to (no firmware)
+- [x] NFC sticker how-to (no firmware)
 - [ ] Build guide with wiring and an enclosure
 
 **Exit:** each add-on works on its own; a full game runs with none of them.

@@ -70,7 +70,7 @@ değiştirilebilir. Aşağıdaki pinler N16R8 DevKitC-1 için varsayılandır.
 | OLED 1.3" SH1106 (I2C) | Wi-Fi QR ve adres kutunun üstünde | Yönetici telefonu QR gösterir | SDA 8, SCL 9 |
 | Arcade buton | Devam / oylamaya geç; yarışmada basma butonu | Yönetici telefonu butonları | 10 (GND'ye, iç pull-up) |
 | LiPo + şarj/boost kartı | Telefon OTG'sinden bağımsız güç; pil seviyesi | Telefondan USB güç | ADC 1 (100k/100k bölücü) |
-| NFC çıkartma (NTAG215) | Dokununca `http://192.168.4.1` açılır | QR / elle adres | — (pasif) |
+| NFC çıkartma (NTAG215) | Dokununca `http://192.168.4.1` açılır ([rehber](nfc.tr.md)) | QR / elle adres | — (pasif) |
 
 Kullanılmaması gereken pinler: 0/3/45/46 (strapping; 0 = BOOT tuşu, yalnızca
 okunur), 19/20 (USB), 26–32 (flash), 33–37 (oktal PSRAM), 43/44 (UART log).
