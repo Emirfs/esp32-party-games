@@ -185,7 +185,7 @@ guess 30 s. The admin's `skip` works in every phase except `guess` and `end`.
 
 Words are sent as indexes: `secret.category` and `guess.category` index the
 category, `secret.word`, `guess.choices` and `guess.pick` the word within it.
-The phone translates them with `SPY_WORDS` in `web/src/i18n.ts` (6 categories
+The phone translates them with `SPY_WORDS` in `web/src/i18n.ts` (10 categories
 of 12 words in every language), which must match `Spy::kCategories` and
 `Spy::kWordsPerCategory` in `firmware/src/games/spy.h`.
 

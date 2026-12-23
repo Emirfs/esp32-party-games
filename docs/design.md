@@ -203,7 +203,7 @@ to ghosts and at the end.
 (Turkish: *Casus Kim?*; a word game for 4–15 players.)
 
 **Roles:** one spy, everyone else a civilian. The box picks a category and a
-secret word from a built-in bilingual word list (6 categories of 12 words).
+secret word from a built-in word list (10 categories of 12 words).
 Civilians see the category and the word; the spy sees only the category (option,
 on by default) or nothing.
 

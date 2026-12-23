@@ -635,7 +635,7 @@ export function tOr(key: string, fallback: string, params?: Record<string, strin
 
 /**
  * Who's the Spy word table: SPY_WORDS[lang][category].words[word]. The box
- * only sends indexes, so the shape (6 categories of 12 words, same order in
+ * only sends indexes, so the shape (10 categories of 12 words, same order in
  * every language) must match Spy::kCategories and Spy::kWordsPerCategory in
  * firmware/src/games/spy.h. Add words only together with the firmware.
  */
@@ -647,6 +647,10 @@ export const SPY_WORDS: Record<Lang, { name: string; words: string[] }[]> = {
     { name: 'Jobs', words: ['Doctor', 'Teacher', 'Chef', 'Pilot', 'Firefighter', 'Police officer', 'Farmer', 'Dentist', 'Photographer', 'Hairdresser', 'Lawyer', 'Astronaut'] },
     { name: 'Things at home', words: ['Umbrella', 'Mirror', 'Pillow', 'Toothbrush', 'Fridge', 'Clock', 'Candle', 'Key', 'Scissors', 'Lamp', 'Remote control', 'Vacuum cleaner'] },
     { name: 'Sports and hobbies', words: ['Football', 'Swimming', 'Chess', 'Tennis', 'Skiing', 'Yoga', 'Basketball', 'Fishing', 'Cycling', 'Boxing', 'Dancing', 'Camping'] },
+    { name: 'Fruit and vegetables', words: ['Apple', 'Banana', 'Watermelon', 'Strawberry', 'Lemon', 'Grapes', 'Cherry', 'Pineapple', 'Carrot', 'Tomato', 'Potato', 'Onion'] },
+    { name: 'Vehicles', words: ['Bus', 'Helicopter', 'Submarine', 'Motorcycle', 'Taxi', 'Tractor', 'Ambulance', 'Ship', 'Train', 'Rocket', 'Hot-air balloon', 'Skateboard'] },
+    { name: 'Musical instruments', words: ['Guitar', 'Piano', 'Drums', 'Violin', 'Flute', 'Trumpet', 'Saxophone', 'Harp', 'Accordion', 'Harmonica', 'Cello', 'Tambourine'] },
+    { name: 'Clothes', words: ['T-shirt', 'Jeans', 'Scarf', 'Gloves', 'Hat', 'Socks', 'Raincoat', 'Pyjamas', 'Tie', 'Boots', 'Swimsuit', 'Sweater'] },
   ],
   tr: [
     { name: 'Yerler', words: ['Plaj', 'Hastane', 'Okul', 'Havalimanı', 'Sinema', 'Kütüphane', 'Süpermarket', 'Stadyum', 'Müze', 'Restoran', 'Hayvanat bahçesi', 'Tren istasyonu'] },
@@ -655,6 +659,10 @@ export const SPY_WORDS: Record<Lang, { name: string; words: string[] }[]> = {
     { name: 'Meslekler', words: ['Doktor', 'Öğretmen', 'Aşçı', 'Pilot', 'İtfaiyeci', 'Polis', 'Çiftçi', 'Diş hekimi', 'Fotoğrafçı', 'Kuaför', 'Avukat', 'Astronot'] },
     { name: 'Evdeki eşyalar', words: ['Şemsiye', 'Ayna', 'Yastık', 'Diş fırçası', 'Buzdolabı', 'Saat', 'Mum', 'Anahtar', 'Makas', 'Lamba', 'Kumanda', 'Elektrikli süpürge'] },
     { name: 'Spor ve hobiler', words: ['Futbol', 'Yüzme', 'Satranç', 'Tenis', 'Kayak', 'Yoga', 'Basketbol', 'Balık tutma', 'Bisiklet', 'Boks', 'Dans', 'Kamp'] },
+    { name: 'Meyve ve sebzeler', words: ['Elma', 'Muz', 'Karpuz', 'Çilek', 'Limon', 'Üzüm', 'Kiraz', 'Ananas', 'Havuç', 'Domates', 'Patates', 'Soğan'] },
+    { name: 'Taşıtlar', words: ['Otobüs', 'Helikopter', 'Denizaltı', 'Motosiklet', 'Taksi', 'Traktör', 'Ambulans', 'Gemi', 'Tren', 'Roket', 'Sıcak hava balonu', 'Kaykay'] },
+    { name: 'Müzik aletleri', words: ['Gitar', 'Piyano', 'Davul', 'Keman', 'Flüt', 'Trompet', 'Saksafon', 'Arp', 'Akordeon', 'Mızıka', 'Çello', 'Tef'] },
+    { name: 'Giysiler', words: ['Tişört', 'Kot pantolon', 'Atkı', 'Eldiven', 'Şapka', 'Çorap', 'Yağmurluk', 'Pijama', 'Kravat', 'Bot', 'Mayo', 'Kazak'] },
   ],
 };
 

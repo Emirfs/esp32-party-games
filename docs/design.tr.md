@@ -189,8 +189,8 @@ görünür: hükümde (açıklama ayarıyla), ruhlara ve oyun sonunda.
 
 (İngilizce: *Who's the Spy*; 4–15 oyunculu bir kelime oyunu.)
 
-**Roller:** bir casus, geri kalan herkes sivil. Kutu, yerleşik iki dilli kelime
-listesinden (12'şer kelimelik 6 kategori) bir kategori ve gizli bir kelime seçer.
+**Roller:** bir casus, geri kalan herkes sivil. Kutu, yerleşik kelime
+listesinden (12'şer kelimelik 10 kategori) bir kategori ve gizli bir kelime seçer.
 Siviller kategoriyi ve kelimeyi görür; casus yalnızca kategoriyi görür (ayar,
 varsayılan açık) ya da hiçbir şey görmez.
 

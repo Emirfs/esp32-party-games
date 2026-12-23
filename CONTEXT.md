@@ -57,7 +57,7 @@ TypeScript, UI in English (default) and Turkish. Design and rules:
 - **Add-on pin plan:** `docs/design.md` section 4.
 - **Embedded files:** `firmware/src/CMakeLists.txt` `EMBED_FILES` ↔ `firmware/platformio.ini` `board_build.embed_files` ↔ `web/scripts/gzip.mjs`.
 - **localStorage keys:** `pg.clientId`, `pg.lang` (shared by app and portal).
-- **Who's the Spy words:** the box sends word indexes only; `SPY_WORDS` in `web/src/i18n.ts` (6 categories × 12 words, same order in every language) ↔ `Spy::kCategories`, `Spy::kWordsPerCategory` in `firmware/src/games/spy.h`.
+- **Who's the Spy words:** the box sends word indexes only; `SPY_WORDS` in `web/src/i18n.ts` (10 categories × 12 words, same order in every language) ↔ `Spy::kCategories`, `Spy::kWordsPerCategory` in `firmware/src/games/spy.h`.
 - **Impostor Word pairs:** the box sends (pair, side) only; `IMPOSTOR_PAIRS` in `web/src/i18n.ts` (same pairs and sides in every language) ↔ `Spy::kPairs`.
 - **Who's Most Likely questions:** the box sends a question index only; `LIKELY_PROMPTS` in `web/src/i18n.ts` (same count and order in every language) ↔ `Likely::kPrompts` in `firmware/src/games/likely.h` (≤ 32). The same holds for `WROTE_PROMPTS` ↔ `WhoWrote::kPrompts` (≤ 32) and `SAME_PROMPTS` ↔ `SameMind::kPrompts` (≤ 64).
 - **Typed text:** every answer or question a phone types goes through `text::clean()` on the box before it is stored or shown; matching uses `text::fold()`.

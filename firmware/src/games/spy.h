@@ -30,8 +30,8 @@ class Spy : public Game {
   // Impostor word pairs: must match IMPOSTOR_PAIRS in web/src/i18n.ts.
   static constexpr int kPairs = 40;
 
-  // Word table shape: must match SPY_WORDS in web/src/i18n.ts (both languages).
-  static constexpr int kCategories = 6;
+  // Word table shape: must match SPY_WORDS in web/src/i18n.ts (every language).
+  static constexpr int kCategories = 10;
   static constexpr int kWordsPerCategory = 12;
   // Words the caught spy chooses from (the secret word among them).
   static constexpr int kGuessChoices = 8;

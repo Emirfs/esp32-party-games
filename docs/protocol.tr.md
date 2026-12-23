@@ -209,7 +209,7 @@ hüküm 8 sn, tahmin 30 sn. Yöneticinin `skip`'i `guess` ve `end` dışındaki 
 Kelimeler dizin olarak gönderilir: `secret.category` ve `guess.category`
 kategoriyi, `secret.word`, `guess.choices` ve `guess.pick` kategori içindeki
 kelimeyi gösterir. Telefon bunları `web/src/i18n.ts` içindeki `SPY_WORDS` ile
-çevirir (her dilde 12'şer kelimelik 6 kategori); bu yapı
+çevirir (her dilde 12'şer kelimelik 10 kategori); bu yapı
 `firmware/src/games/spy.h` içindeki `Spy::kCategories` ve
 `Spy::kWordsPerCategory` ile aynı olmalıdır.
 
