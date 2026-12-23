@@ -33,7 +33,7 @@ void Hub::text(int conn, const char* data, size_t len, uint32_t now) {
   json::Doc doc;
   if (len > kMaxFrame || !doc.parse(data, len) || !doc.root().isObject()) {
     static constexpr char kBad[] = "{\"t\":\"err\",\"code\":\"bad_msg\"}";
-    transport_.send(conn, kBad, sizeof kBad - 1);
+    send(*c, kBad, sizeof kBad - 1);
     return;
   }
   const json::Value msg = doc.root();
@@ -44,25 +44,26 @@ void Hub::text(int conn, const char* data, size_t len, uint32_t now) {
   } else if (c->id[0] == '\0') {
     // Also for pings: a phone whose hello got lost learns it must say it again.
     static constexpr char kFirst[] = "{\"t\":\"err\",\"code\":\"hello_first\"}";
-    transport_.send(conn, kFirst, sizeof kFirst - 1);
+    send(*c, kFirst, sizeof kFirst - 1);
     return;
   } else if (strcmp(t, "ping") == 0) {
     // Echo the phone's clock; it measures the round trip itself.
     buf_.clear();
     json::Writer(buf_).beginObject().field("t", "pong").field("c", static_cast<long long>(msg["c"].num(0))).endObject();
-    transport_.send(conn, buf_.data(), buf_.size());
+    send(*c, buf_.data(), buf_.size());
     return;
   } else {
     room_.handle(c->id, msg, now);
   }
-  flush(now);
+  syncView(*c, now);  // the sender sees its own change at once
+  drainOutbox();
 }
 
 void Hub::hello(Conn& c, const json::Value& msg, uint32_t now) {
   const char* id = msg["id"].str();
   if (!validClientId(id)) {
     static constexpr char kBad[] = "{\"t\":\"err\",\"code\":\"bad_msg\"}";
-    transport_.send(c.fd, kBad, sizeof kBad - 1);
+    send(c, kBad, sizeof kBad - 1);
     return;
   }
   if (c.id[0] != '\0' && strcmp(c.id, id) != 0) {
@@ -82,7 +83,7 @@ void Hub::hello(Conn& c, const json::Value& msg, uint32_t now) {
   c.id[kClientIdMax] = '\0';
   c.sentVersion = 0;
   static constexpr char kWelcome[] = "{\"t\":\"welcome\",\"proto\":1}";
-  transport_.send(c.fd, kWelcome, sizeof kWelcome - 1);
+  send(c, kWelcome, sizeof kWelcome - 1);
   room_.connected(c.id, now);
 }
 
@@ -96,7 +97,6 @@ void Hub::closed(int conn, uint32_t now) {
   for (const Conn& other : conns_)
     if (other.fd >= 0 && strcmp(other.id, id) == 0) return;
   room_.disconnected(id, now);
-  flush(now);
 }
 
 void Hub::tick(uint32_t now) {
@@ -107,20 +107,28 @@ void Hub::tick(uint32_t now) {
     }
   }
   room_.tick(now);
-  flush(now);
+  for (Conn& c : conns_) syncView(c, now);
+  drainOutbox();
 }
 
-void Hub::flush(uint32_t now) {
+void Hub::send(Conn& c, const char* text, size_t len) {
+  if (c.failed || transport_.send(c.fd, text, len)) return;
+  c.failed = true;
+  transport_.close(c.fd);
+}
+
+void Hub::syncView(Conn& c, uint32_t now) {
   const uint32_t version = room_.version();
-  for (Conn& c : conns_) {
-    if (c.fd < 0 || c.id[0] == '\0' || c.sentVersion == version) continue;
-    room_.renderView(c.id, now, buf_);
-    transport_.send(c.fd, buf_.data(), buf_.size());
-    c.sentVersion = version;
-  }
+  if (c.fd < 0 || c.id[0] == '\0' || c.failed || c.sentVersion == version || !transport_.writable(c.fd)) return;
+  room_.renderView(c.id, now, buf_);
+  c.sentVersion = version;
+  send(c, buf_.data(), buf_.size());
+}
+
+void Hub::drainOutbox() {
   for (const Room::Outgoing& m : room_.takeOutbox())
-    for (const Conn& c : conns_)
-      if (c.fd >= 0 && m.clientId == c.id) transport_.send(c.fd, m.text.data(), m.text.size());
+    for (Conn& c : conns_)
+      if (c.fd >= 0 && m.clientId == c.id && transport_.writable(c.fd)) send(c, m.text.data(), m.text.size());
 }
 
 int Hub::connCount() const {

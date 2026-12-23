@@ -25,7 +25,8 @@ before the launch (phase 4); add-ons and new games come after it.
 - [x] UI embedded as one gzipped HTML file; pre-build script rebuilds `web/`
 - [x] `/ws` hello/ping/presence; sockets silent for 15 s are closed
 - [x] English/Turkish UI and portal
-- [ ] Field test with real phones: [phase0-field-test.md](phase0-field-test.md) (Android + iPhone, lock/unlock, ≥ 9 phones, 60 min OTG power)
+- [x] An unreachable phone cannot stall the others: views go out once per 250 ms tick, backed-up sockets are skipped, failed ones closed
+- [ ] Field test with real phones: [phase0-field-test.md](phase0-field-test.md) (Android + iPhone, lock/unlock, ≥ 9 phones, a phone dropping out mid-game, 60 min OTG power)
 - [ ] Write the results into the field test tables and decide for phase 1: idle timeout, portal strategy, whether keep-screen-on is needed, battery vs phone power
 
 **Exit:** result tables filled, phase 1 decisions written down.

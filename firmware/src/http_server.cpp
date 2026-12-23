@@ -201,6 +201,10 @@ void start() {
   // with one socket left for the DNS task.
   config.max_open_sockets = 24;
   config.lru_purge_enable = true;
+  // Page loads share the task with every WebSocket: give up on a dead phone
+  // before the others miss their 4 s pong, but after TCP's first retransmission
+  // (1.5 s). WebSockets use a shorter one (ws_hub.cpp).
+  config.send_wait_timeout = 3;
   config.max_uri_handlers = 16;
   config.backlog_conn = 8;
   config.stack_size = 8192;

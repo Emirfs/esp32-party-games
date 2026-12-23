@@ -5,6 +5,7 @@
 
 #include <cstring>
 #include <map>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -25,7 +26,12 @@ class FakePlatform : public Platform {
 
 class FakeTransport : public Transport {
  public:
-  void send(int conn, const char* text, size_t len) override { sent[conn].emplace_back(text, len); }
+  bool send(int conn, const char* text, size_t len) override {
+    if (broken.count(conn)) return false;
+    sent[conn].emplace_back(text, len);
+    return true;
+  }
+  bool writable(int conn) override { return !full.count(conn); }
   void close(int conn) override { closed.push_back(conn); }
 
   std::string last(int conn, const char* type) const {
@@ -37,8 +43,19 @@ class FakeTransport : public Transport {
     return "";
   }
 
+  int count(int conn, const char* type) const {
+    auto it = sent.find(conn);
+    if (it == sent.end()) return 0;
+    const std::string needle = std::string("{\"t\":\"") + type + "\"";
+    int n = 0;
+    for (const std::string& m : it->second) n += m.rfind(needle, 0) == 0;
+    return n;
+  }
+
   std::map<int, std::vector<std::string>> sent;
   std::vector<int> closed;
+  std::set<int> full;    // send buffer backed up
+  std::set<int> broken;  // sends fail
 };
 
 // A box with a hub, one socket per phone (conn = phone index + 1).
@@ -56,7 +73,12 @@ struct Box {
     TEST_ASSERT_TRUE(hub.opened(conn, now));
     say(conn, "{\"t\":\"hello\",\"id\":\"" + id + "\"}");
   }
-  void say(int conn, const std::string& text) { hub.text(conn, text.data(), text.size(), now); }
+  void sayOnly(int conn, const std::string& text) { hub.text(conn, text.data(), text.size(), now); }
+  // One message, then the tick that brings the other phones up to date.
+  void say(int conn, const std::string& text) {
+    sayOnly(conn, text);
+    hub.tick(now);
+  }
   void profile(int conn, const char* name) {
     say(conn, std::string("{\"t\":\"profile\",\"name\":\"") + name + "\",\"avatar\":\"🦊\",\"color\":1}");
   }
@@ -165,6 +187,69 @@ void test_hub_closes_idle_sockets() {
   b.now += 2;
   b.hub.tick(b.now);
   TEST_ASSERT_EQUAL(1, static_cast<int>(b.transport.closed.size()));
+}
+
+void test_hub_sends_one_view_per_burst() {
+  Box b;
+  for (int i = 1; i <= 4; ++i) {
+    b.connect(i, phoneId(i));
+    b.profile(i, "P");
+  }
+  b.transport.sent.clear();
+  for (int i = 1; i <= 3; ++i) b.sayOnly(i, R"({"t":"ready","on":true})");
+  // Each sender sees its own tap at once; the silent phone waits for the tick.
+  TEST_ASSERT_EQUAL(1, b.transport.count(1, "view"));
+  TEST_ASSERT_TRUE(b.view(1)["players"][0]["ready"].boolean());
+  TEST_ASSERT_EQUAL(0, b.transport.count(4, "view"));
+  b.hub.tick(b.now);
+  TEST_ASSERT_EQUAL(1, b.transport.count(4, "view"));
+  for (int i = 0; i < 3; ++i) TEST_ASSERT_TRUE(b.view(4)["players"][i]["ready"].boolean());
+  b.hub.tick(b.now);
+  TEST_ASSERT_EQUAL(1, b.transport.count(4, "view"));  // nothing new
+  // A refusal does not wait for the tick either.
+  b.sayOnly(4, R"({"t":"start","game":"vampires"})");
+  TEST_ASSERT_EQUAL_STRING("not_admin", b.lastErr(4).c_str());
+}
+
+void test_hub_skips_backed_up_phone_until_it_drains() {
+  Box b;
+  b.connect(1, phoneId(1));
+  b.profile(1, "Ada");
+  b.connect(2, phoneId(2));
+  b.profile(2, "Bob");
+  b.transport.sent.clear();
+  b.transport.full.insert(2);
+  b.say(1, R"({"t":"ready","on":true})");
+  b.say(1, R"({"t":"ready","on":false})");
+  b.say(1, R"({"t":"ready","on":true})");
+  TEST_ASSERT_EQUAL(0, b.transport.count(2, "view"));
+  TEST_ASSERT_EQUAL(3, b.transport.count(1, "view"));  // the others go on
+  b.transport.full.clear();
+  b.hub.tick(b.now);
+  TEST_ASSERT_EQUAL(1, b.transport.count(2, "view"));  // only the newest state
+  TEST_ASSERT_TRUE(b.view(2)["players"][0]["ready"].boolean());
+  TEST_ASSERT_TRUE(b.transport.closed.empty());
+}
+
+void test_hub_closes_socket_after_failed_send() {
+  Box b;
+  b.connect(1, phoneId(1));
+  b.profile(1, "Ada");
+  b.connect(2, phoneId(2));
+  b.profile(2, "Bob");
+  b.transport.broken.insert(2);
+  b.say(1, R"({"t":"ready","on":true})");
+  b.say(1, R"({"t":"ready","on":false})");
+  TEST_ASSERT_EQUAL(1, static_cast<int>(b.transport.closed.size()));  // once, not per change
+  TEST_ASSERT_EQUAL(2, b.transport.closed[0]);
+  b.hub.closed(2, b.now);
+  b.hub.tick(b.now);
+  TEST_ASSERT_FALSE(b.view(1)["players"][1]["online"].boolean());
+  // The phone comes back on a new socket that reuses the number.
+  b.transport.broken.clear();
+  b.connect(2, phoneId(2));
+  TEST_ASSERT_EQUAL(1, b.view(2)["me"].integer(-1));
+  TEST_ASSERT_TRUE(b.view(1)["players"][1]["online"].boolean());
 }
 
 // ---------------------------------------------------------------- room
@@ -492,6 +577,9 @@ int main() {
   RUN_TEST(test_hub_requires_hello_and_answers_ping);
   RUN_TEST(test_hub_new_socket_replaces_old_one);
   RUN_TEST(test_hub_closes_idle_sockets);
+  RUN_TEST(test_hub_sends_one_view_per_burst);
+  RUN_TEST(test_hub_skips_backed_up_phone_until_it_drains);
+  RUN_TEST(test_hub_closes_socket_after_failed_send);
   RUN_TEST(test_profile_validation);
   RUN_TEST(test_views_never_contain_client_ids);
   RUN_TEST(test_admin_claim_transfer_and_reset);

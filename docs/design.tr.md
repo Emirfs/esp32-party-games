@@ -93,7 +93,8 @@ docs/       tasarım, protokol, saha testleri, yol haritası
 
 - **Kutu her zaman haklıdır.** Telefon niyet bildirir (`act`, `vote`); geçerliliğe
   ve sonuca firmware karar verir. Her durum değişikliğinde her telefona yalnızca
-  kendi görünümü baştan gönderilir (fark değil; 15 kişide mesaj başına ~1 KB).
+  kendi görünümü baştan gönderilir (fark değil; 15 kişide mesaj başına ~2,5 KB);
+  aynı 250 ms içindeki değişiklikler tek görünümde birleşir.
   Hile yapılamaz, kopan telefon tek mesajla eski haline döner.
 - **Tek dosya web:** JS ve CSS HTML'e gömülü; telefon arayüzü tek TCP
   bağlantısıyla yükler (soket havuzu küçük). Arayüz firmware'e gömülür; tek

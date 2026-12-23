@@ -35,6 +35,11 @@ It is never sent to other phones. Everyone else sees the player's public
 Messages before `hello`, pings included, get `err` `hello_first`; the phone
 then sends `hello` again (its hello was lost, e.g. the box restarted).
 
+The phone that sent a request gets its new view (or `err`) at once. Everyone
+else gets theirs within 250 ms, and changes in between share one view, so `seq`
+may jump. While a phone's connection is backed up it gets no views, then only the
+newest; if a message to it fails, the box closes the socket and the phone reconnects.
+
 ## Lobby and admin requests
 
 | Message | Who | Effect |

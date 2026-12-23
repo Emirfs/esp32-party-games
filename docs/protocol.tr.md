@@ -35,6 +35,12 @@ oyuncunun herkese açık `pid`'ini (oda koltuğu 0–14) görür.
 `hello`'dan önce gelen mesajlar, ping'ler de dahil, `err` `hello_first` alır;
 telefon bunun üzerine `hello`'yu yeniden gönderir (hello'su kaybolmuştur, ör. kutu yeniden başladı).
 
+İsteği gönderen telefon yeni görünümünü (ya da `err`'i) hemen alır. Diğerleri en
+geç 250 ms içinde alır; aradaki değişiklikler tek görünümde birleşir, bu yüzden
+`seq` atlayabilir. Bağlantısı tıkanan telefona görünüm gönderilmez, açılınca
+yalnızca en yenisi gider; ona giden bir mesaj yarım kalırsa kutu soketi kapatır
+ve telefon yeniden bağlanır.
+
 ## Lobi ve yönetici istekleri
 
 | Mesaj | Kim | Etkisi |

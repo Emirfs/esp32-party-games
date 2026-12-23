@@ -97,7 +97,8 @@ docs/       design, protocol, field tests, roadmap
 
 - **The box is always right.** A phone states an intent (`act`, `vote`); the
   firmware decides validity and outcome. After every state change each phone
-  gets only its own view, in full (no diffs; ~1 KB per message for 15 players).
+  gets only its own view, in full (no diffs; ~2.5 KB per message for 15 players),
+  and changes within the same 250 ms share one view.
   Nobody can cheat, and a reconnecting phone recovers with one message.
 - **Single-file web:** JS and CSS are inlined; a phone loads the UI over one TCP
   connection (the socket pool is small). The UI is embedded in the firmware, so

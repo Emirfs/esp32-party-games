@@ -38,6 +38,11 @@ Repeat by switching to another app and coming back after 1 min.
 As many phones as possible (at least **9**, to pass the old 8-address limit).
 Does every phone get an IP and open the page? Note the Wi-Fi / WebSocket counts and the lowest RAM value on the Box card.
 
+Then one phone vanishes: start a game with everyone, turn Wi-Fi off on one phone
+during a night or a vote and let the others keep tapping for 20 s. Nobody else
+may see "Disconnected"; compare **Reconnects** and **Latency** on their
+`#diag` pages before and after.
+
 ### 4. Power (phone OTG)
 
 Power the board from a phone only and leave it 60 min with at least one phone
@@ -60,9 +65,9 @@ otherwise in English. The EN/TR choice should survive a reload and carry over to
 |---|---|---|---|---|---|---|---|
 | | | | | | | | |
 
-| Capacity: phones | Got IP | Opened page | Lowest RAM |
-|---|---|---|---|
-| | | | |
+| Capacity: phones | Got IP | Opened page | Lowest RAM | Reconnects when one phone vanishes |
+|---|---|---|---|---|
+| | | | | |
 
 | Power source | Duration | Cut? | Boot reason |
 |---|---|---|---|

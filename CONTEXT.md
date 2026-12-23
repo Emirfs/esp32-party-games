@@ -84,6 +84,7 @@ Several players in one browser: open `http://localhost:7420/?dev=ada`, `?dev=bob
 - `CONFIG_LWIP_DHCPS_MAX_STATION_NUM` defaults to 8; lower it and the 9th phone gets no IP.
 - `CONFIG_ESP_WIFI_ESPNOW_MAX_ENCRYPT_NUM` > 2 and the SoftAP can no longer accept 15 stations (17 hardware keys in total).
 - All HTTP server state (portal acceptance table, `Hub`, `Room`) lives on the httpd task; other tasks (timer, BOOT button) touch it only through `httpd_queue_work`.
+- That one task also does every send, so a send that blocks stalls all phones, and they drop the box after 4 s without a pong. `Hub` skips sockets that are not `writable()` and closes them after a failed send; keep the send timeouts (`ws_hub.cpp` 1 s, `http_server.cpp` 3 s) below those 4 s.
 - Add-ons are optional: the firmware must boot without them and every game must be playable without them.
 - Snapshots are written at phase changes only: a power cut mid-phase restores the phase with its saved timer, but picks made during it are gone.
 - `.gitattributes` stores every text file with LF; a Windows clone made before it existed shows CRLF files as modified until re-checked out.

@@ -6,6 +6,7 @@
 #include "esp_random.h"
 #include "esp_system.h"
 #include "esp_timer.h"
+#include "lwip/sockets.h"
 #include "nvs_store.h"
 #include "wifi_ap.h"
 
@@ -16,14 +17,23 @@ namespace {
 
 constexpr char kTag[] = "ws";
 constexpr uint64_t kTickUs = 250 * 1000;
+// Every phone is served by the one httpd task, and phones drop the box after
+// 4 s without a pong (web/src/connection.ts): one stuck phone must not hold it.
+constexpr timeval kSendTimeout = {.tv_sec = 1, .tv_usec = 0};
 
 httpd_handle_t g_server = nullptr;
 
 uint32_t now_ms() { return static_cast<uint32_t>(esp_timer_get_time() / 1000); }
 
+// httpd's own send reports a partial write (send timeout) as success, which
+// would leave the phone in the middle of a frame.
+int send_whole(httpd_handle_t, int fd, const char* buf, size_t len, int flags) {
+  return send(fd, buf, len, flags) == static_cast<ssize_t>(len) ? static_cast<int>(len) : HTTPD_SOCK_ERR_FAIL;
+}
+
 class HttpdTransport : public Transport {
  public:
-  void send(int conn, const char* text, size_t len) override {
+  bool send(int conn, const char* text, size_t len) override {
     httpd_ws_frame_t frame = {};
     frame.final = true;
     frame.type = HTTPD_WS_TYPE_TEXT;
@@ -31,6 +41,16 @@ class HttpdTransport : public Transport {
     frame.len = len;
     const esp_err_t err = httpd_ws_send_frame_async(g_server, conn, &frame);
     if (err != ESP_OK) ESP_LOGW(kTag, "send to fd %d failed: %s", conn, esp_err_to_name(err));
+    return err == ESP_OK;
+  }
+  // lwIP calls a socket writable while more than TCP_SNDLOWAT (2881 bytes) of
+  // its send buffer is free: room for a typical view without waiting.
+  bool writable(int conn) override {
+    fd_set set;
+    FD_ZERO(&set);
+    FD_SET(conn, &set);
+    timeval zero = {};
+    return select(conn + 1, nullptr, &set, nullptr, &zero) == 1;
   }
   void close(int conn) override { httpd_sess_trigger_close(g_server, conn); }
 };
@@ -85,6 +105,8 @@ void start(httpd_handle_t server) {
 esp_err_t handler(httpd_req_t* req) {
   const int fd = httpd_req_to_sockfd(req);
   if (req->method == HTTP_GET) {  // handshake completed
+    setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &kSendTimeout, sizeof kSendTimeout);
+    httpd_sess_set_send_override(req->handle, fd, send_whole);
     return g_hub->opened(fd, now_ms()) ? ESP_OK : ESP_FAIL;
   }
 

@@ -14,7 +14,12 @@
 class Transport {
  public:
   virtual ~Transport() = default;
-  virtual void send(int conn, const char* text, size_t len) = 0;
+  // False if the socket failed or took only part of the message: it is unusable
+  // then, and Hub closes it.
+  virtual bool send(int conn, const char* text, size_t len) = 0;
+  // False while the socket's send buffer is backed up, so that a send could
+  // block every other phone.
+  virtual bool writable(int conn) = 0;
   // Asks the transport to close the socket; it later reports Hub::closed().
   virtual void close(int conn) = 0;
 };
@@ -31,7 +36,9 @@ class Hub {
   bool opened(int conn, uint32_t now);
   void text(int conn, const char* data, size_t len, uint32_t now);
   void closed(int conn, uint32_t now);
-  // Call about every 250 ms: idle close, game timers.
+  // Call about every 250 ms: idle close, game timers, and the views of every
+  // phone but the one that just spoke, so a burst of votes costs each phone one
+  // view instead of one per vote.
   void tick(uint32_t now);
 
   int connCount() const;
@@ -43,11 +50,16 @@ class Hub {
     char id[kClientIdMax + 1] = {};
     uint32_t lastSeen = 0;
     uint32_t sentVersion = 0;
+    bool failed = false;  // a send failed; waiting for closed()
   };
 
   Conn* find(int fd);
   void hello(Conn& c, const json::Value& msg, uint32_t now);
-  void flush(uint32_t now);
+  void send(Conn& c, const char* text, size_t len);
+  // Sends c the current view unless it has it. A backed-up phone is skipped and
+  // gets the newest view once it drains.
+  void syncView(Conn& c, uint32_t now);
+  void drainOutbox();
 
   Room& room_;
   Transport& transport_;

@@ -85,12 +85,14 @@ class SimPlatform : public Platform {
 
 class StdoutTransport : public Transport {
  public:
-  void send(int conn, const char* text, size_t len) override {
+  bool send(int conn, const char* text, size_t len) override {
     std::fprintf(stdout, "S %d ", conn);
     std::fwrite(text, 1, len, stdout);
     std::fputc('\n', stdout);
     std::fflush(stdout);
+    return true;
   }
+  bool writable(int) override { return true; }
   void close(int conn) override {
     std::fprintf(stdout, "X %d\n", conn);
     std::fflush(stdout);
