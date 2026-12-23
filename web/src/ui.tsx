@@ -4,7 +4,7 @@ import type { ComponentChildren } from 'preact';
 import { createContext } from 'preact';
 import { useContext, useEffect, useState } from 'preact/hooks';
 import { t, tOr } from './i18n';
-import type { Player, View } from './types';
+import type { Player, Seat, View } from './types';
 
 export type Send = (msg: { t: string } & Record<string, unknown>) => void;
 
@@ -28,6 +28,32 @@ export const COLORS = [
   '#f87171', '#fb923c', '#facc15', '#a3e635', '#4ade80', '#2dd4bf',
   '#38bdf8', '#818cf8', '#a78bfa', '#e879f9', '#f472b6', '#d6d3d1',
 ];
+
+/** Pictures are emoji, like the avatars: nothing to load, and every phone has them. */
+export const GAME_ICONS: Record<string, string> = {
+  vampires: '🧛',
+  spy: '🕵️',
+  likely: '🎯',
+  impostor: '🎭',
+  wrote: '✍️',
+  same: '🧠',
+};
+
+const PHASE_ICONS: Record<string, string> = {
+  role: '🃏',
+  night: '🌙',
+  dawn: '🌅',
+  discussion: '💬',
+  clues: '💬',
+  vote: '🗳️',
+  verdict: '⚖️',
+  guess: '🔍',
+  guess_wrote: '🔍',
+  write: '✏️',
+  ask: '❓',
+  reveal: '📊',
+  end: '🏁',
+};
 
 export function colorOf(i: number | undefined): string {
   return COLORS[i ?? -1] ?? COLORS[11];
@@ -81,13 +107,67 @@ export function useSecondsLeft(): number | null {
   return deadline === null ? null : Math.max(0, Math.ceil((deadline - now) / 1000));
 }
 
-export function Countdown({ big }: { big?: boolean }) {
+export function clock(seconds: number): string {
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
+const LOW_SECONDS = 10;
+/** Phases that only show something: running out of time there costs nobody anything. */
+const CALM_PHASES = ['dawn', 'verdict', 'reveal'];
+
+function Countdown({ phase }: { phase: string }) {
   const s = useSecondsLeft();
   if (s === null) return null;
   return (
-    <span class={big ? 'countdown big' : 'countdown'} role="timer">
-      {Math.floor(s / 60)}:{String(s % 60).padStart(2, '0')}
+    <span class={s <= LOW_SECONDS && !CALM_PHASES.includes(phase) ? 'countdown low' : 'countdown'} role="timer">
+      {clock(s)}
     </span>
+  );
+}
+
+/** "3/7 voted" with one pip per player. */
+export function Progress({ n, total, text }: { n: number; total: number; text: string }) {
+  return (
+    <div class="progress">
+      <span class="pips" aria-hidden="true">
+        {Array.from({ length: total }, (_, i) => (
+          <i key={i} class={i < n ? 'on' : undefined} />
+        ))}
+      </span>
+      {text}
+    </div>
+  );
+}
+
+/** `tone`: the winning side of a role game; score games have none. */
+export function WinnerBanner({ text, tone }: { text: string; tone?: string }) {
+  return (
+    <section class={`winner ${tone ?? ''}`}>
+      <span class="winner-icon" aria-hidden="true">
+        🏆
+      </span>
+      <p>{text}</p>
+    </section>
+  );
+}
+
+/** Highest score first; everyone tied for the lead stands out. */
+export function ScoreList({ seats }: { seats: Seat[] }) {
+  const best = Math.max(1, ...seats.map((s) => s.score ?? 0));
+  return (
+    <section class="card">
+      <h2>{t('scores')}</h2>
+      <ul class="seats">
+        {[...seats]
+          .sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
+          .map((s) => (
+            <li key={s.pid}>
+              <Who pid={s.pid} small />
+              <span class={s.score === best ? 'points lead' : 'points'}>{t('points', { n: s.score ?? 0 })}</span>
+            </li>
+          ))}
+      </ul>
+    </section>
   );
 }
 
@@ -122,14 +202,20 @@ export function PhaseTitle({ phase, round }: { phase: string; round?: number }) 
   return <>{tOr(`phase_${phase}`, phase, { n: round ?? 1 })}</>;
 }
 
-export function PhaseHeader({ g }: { g: { phase: string; round?: number } }) {
+export function PhaseHeader({ g }: { g: { id: string; phase: string; round?: number } }) {
   return (
-    <div class="phase-bar">
-      <h2>
-        <PhaseTitle phase={g.phase} round={g.round} />
-      </h2>
-      <Countdown />
-    </div>
+    <section class="phase-bar">
+      <span class="phase-icon" aria-hidden="true">
+        {PHASE_ICONS[g.phase] ?? '🎲'}
+      </span>
+      <div class="grow">
+        <p class="eyebrow">{tOr(`game_${g.id}`, g.id)}</p>
+        <h2>
+          <PhaseTitle phase={g.phase} round={g.round} />
+        </h2>
+      </div>
+      <Countdown phase={g.phase} />
+    </section>
   );
 }
 

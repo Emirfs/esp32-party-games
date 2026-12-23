@@ -30,6 +30,32 @@ export function PlayerRow({ p, children }: { p: Player; children?: ComponentChil
   );
 }
 
+/** One player at the lobby table: ready players light up, absent ones fade. */
+function RosterSeat({ p }: { p: Player }) {
+  const { view } = useApp();
+  const ready = !view.game && p.ready;
+  const note = !p.online ? t('offline') : view.game && p.inGame ? t('inGame') : p.pid === view.me ? t('you') : '';
+  return (
+    <li class={`roster-seat ${ready ? 'ready' : ''} ${p.online ? '' : 'offline'}`}>
+      <span class="roster-avatar">
+        <Avatar pid={p.pid} />
+        {p.pid === view.admin && (
+          <span class="roster-crown" role="img" aria-label={t('admin')}>
+            👑
+          </span>
+        )}
+        {ready && (
+          <span class="roster-check" role="img" aria-label={t('ready')}>
+            ✓
+          </span>
+        )}
+      </span>
+      <span class="roster-name">{p.name}</span>
+      {note && <span class="roster-note">{note}</span>}
+    </li>
+  );
+}
+
 export function Lobby({ onEditProfile }: { onEditProfile: () => void }) {
   const { view, send } = useApp();
   const me = view.players.find((p) => p.pid === view.me);
@@ -66,7 +92,7 @@ export function Lobby({ onEditProfile }: { onEditProfile: () => void }) {
       ) : (
         <section class="card stack">
           <h2>{t('readyQ')}</h2>
-          <div class="segmented" role="group">
+          <div class="segmented ready-toggle" role="group">
             <button aria-pressed={!!me?.ready} onClick={() => send({ t: 'ready', on: true })}>
               ✓ {t('ready')}
             </button>
@@ -83,9 +109,9 @@ export function Lobby({ onEditProfile }: { onEditProfile: () => void }) {
           {t('players', { n: view.players.length })}
           {!view.game && <span class="muted"> · {t('ackCount', { n: readyN, total: view.players.length })}</span>}
         </h2>
-        <ul class="players">
+        <ul class="roster">
           {view.players.map((p) => (
-            <PlayerRow key={p.pid} p={p} />
+            <RosterSeat key={p.pid} p={p} />
           ))}
         </ul>
       </section>

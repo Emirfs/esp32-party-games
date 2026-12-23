@@ -10,7 +10,7 @@
 [![CI](https://github.com/Emirfs/esp32-party-games/actions/workflows/ci.yml/badge.svg)](https://github.com/Emirfs/esp32-party-games/actions/workflows/ci.yml)
 [![Lisans: MIT](https://img.shields.io/badge/lisans-MIT-blue)](LICENSE)
 
-![Vampir Köylü oyunundan dört telefon ekranı: vampirin rol kartı, gecenin kurban seçimi, şafaktan sonraki tartışma ve hükümde açılan oylar](docs/media/hero.png)
+![Vampir Köylü oyunundan dört telefon ekranı: hazır oyuncularla lobi, vampirin rol kartı, gecenin kurban seçimi ve şafaktaki haber](docs/media/hero.png)
 
 Kart kendi Wi-Fi ağını açar; masadaki herkes bağlanıp telefon tarayıcısından
 oynar. Şimdilik altı oyun var: 5–15 kişilik **Vampir Köylü** (Werewolf/Mafya

@@ -3,8 +3,8 @@
 // phone only ever holds its own answer; the box cleans every text it accepts.
 
 import { samePrompt, t, wrotePrompt } from './i18n';
-import type { GameView, Seat, View } from './types';
-import { Avatar, Countdown, nameOf, PhaseHeader, TextAnswer, useApp, Who } from './ui';
+import type { GameView, View } from './types';
+import { Avatar, nameOf, PhaseHeader, Progress, ScoreList, TextAnswer, useApp, Who, WinnerBanner } from './ui';
 
 const ANSWER_CHARS: Record<string, number> = { wrote: 40, same: 24 };
 const QUESTION_CHARS = 80;
@@ -40,34 +40,11 @@ function OwnQuestion({ g }: { g: GameView }) {
   );
 }
 
-function Scoreboard({ g }: { g: GameView }) {
-  const seats: Seat[] = g.players ?? [];
-  if (!seats.length) return null;
-  return (
-    <section class="card">
-      <h2>{t('scores')}</h2>
-      <ul class="seats">
-        {[...seats]
-          .sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
-          .map((s) => (
-            <li key={s.pid}>
-              <Who pid={s.pid} small />
-              <span class="num">{t('points', { n: s.score ?? 0 })}</span>
-            </li>
-          ))}
-      </ul>
-    </section>
-  );
-}
-
 function Writing({ g }: { g: GameView }) {
   const { send } = useApp();
   const mine = typeof g.mine === 'string' ? g.mine : '';
   return (
     <>
-      <div class="center">
-        <Countdown big />
-      </div>
       {g.seated && (
         <section class="card stack">
           <TextAnswer
@@ -80,7 +57,9 @@ function Writing({ g }: { g: GameView }) {
           <p class="muted small">{mine ? t('answerSaved') : t(g.id === 'same' ? 'sameHint' : 'wroteHint')}</p>
         </section>
       )}
-      {g.progress && <p class="center">{t('answersIn', { n: g.progress.done, total: g.progress.total })}</p>}
+      {g.progress && (
+        <Progress n={g.progress.done} total={g.progress.total} text={t('answersIn', { n: g.progress.done, total: g.progress.total })} />
+      )}
     </>
   );
 }
@@ -91,9 +70,6 @@ function Guessing({ g }: { g: GameView }) {
   const others = (g.players ?? []).map((s) => s.pid).filter((p) => p !== view.me);
   return (
     <>
-      <div class="center">
-        <Countdown big />
-      </div>
       {(g.answers ?? []).map((a) => (
         <section class="card stack" key={a.k}>
           <p class="headline small">“{a.text}”</p>
@@ -116,7 +92,9 @@ function Guessing({ g }: { g: GameView }) {
           ) : null}
         </section>
       ))}
-      {g.progress && <p class="center">{t('guessesIn', { n: g.progress.done, total: g.progress.total })}</p>}
+      {g.progress && (
+        <Progress n={g.progress.done} total={g.progress.total} text={t('guessesIn', { n: g.progress.done, total: g.progress.total })} />
+      )}
     </>
   );
 }
@@ -179,14 +157,16 @@ export function TextGameBody({ g }: { g: GameView }) {
       {g.phase === 'guess' && <Guessing g={g} />}
       {g.phase === 'reveal' && (g.id === 'same' ? <SameReveal g={g} /> : <WroteReveal g={g} />)}
       {g.phase === 'end' && (
-        <p class="headline winner">
-          {winners.length
-            ? t(winners.length > 1 ? 'winnersAre' : 'winnerIs', { names: names(view, winners) })
-            : t('noWinner')}
-        </p>
+        <WinnerBanner
+          text={
+            winners.length
+              ? t(winners.length > 1 ? 'winnersAre' : 'winnerIs', { names: names(view, winners) })
+              : t('noWinner')
+          }
+        />
       )}
       <OwnQuestion g={g} />
-      <Scoreboard g={g} />
+      {(g.players ?? []).length > 0 && <ScoreList seats={g.players ?? []} />}
     </>
   );
 }
@@ -195,9 +175,7 @@ export function TextGameScreen({ g }: { g: GameView }) {
   const { view, send } = useApp();
   return (
     <div class="stack">
-      <section class="card">
-        <PhaseHeader g={g.phase === 'guess' ? { ...g, phase: 'guess_wrote' } : g} />
-      </section>
+      <PhaseHeader g={g.phase === 'guess' ? { ...g, phase: 'guess_wrote' } : g} />
       <TextGameBody g={g} />
       {g.phase === 'end' &&
         (view.isAdmin ? (

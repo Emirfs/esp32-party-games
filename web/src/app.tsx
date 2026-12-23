@@ -48,10 +48,12 @@ function GameScreen({ g }: { g: GameView }) {
   if (g.id === 'likely') return <LikelyScreen g={g} />;
   if (g.id === 'wrote' || g.id === 'same') return <TextGameScreen g={g} />;
   return (
-    <section class="card">
+    <div class="stack">
       <PhaseHeader g={g} />
-      <SeatList seats={g.players} />
-    </section>
+      <section class="card">
+        <SeatList seats={g.players} />
+      </section>
+    </div>
   );
 }
 
@@ -166,7 +168,7 @@ export function App() {
       else
         content = (
           <>
-            <nav class="tabs" role="tablist">
+            <nav class={current === 'admin' ? 'tabs sticky' : 'tabs'} role="tablist">
               {tabs.map((x) => (
                 <button key={x} role="tab" aria-selected={x === current} onClick={() => setTab(x)}>
                   {t(x === 'main' ? (seated ? 'tab_card' : 'tab_lobby') : x === 'table' ? 'tab_table' : 'tab_admin')}
@@ -180,12 +182,18 @@ export function App() {
   }
 
   const offline = hash !== '#diag' && (link.status !== 'open' || !view);
+  // The backdrop follows the public phase, never the role: it looks the same on
+  // every phone at the table.
+  const table = view?.game ?? view?.board;
 
   return (
     <>
+      <div class={table ? `ambient game-${table.id} phase-${table.phase}` : 'ambient'} aria-hidden="true" />
       <main>
         <header class="title-row">
-          <h1>Party Games</h1>
+          <h1>
+            <span aria-hidden="true">🎲</span> Party Games
+          </h1>
           <div class="lang" role="group" aria-label="Language">
             {LANGS.map((l) => (
               <button key={l} aria-pressed={l === lang()} onClick={() => chooseLang(l)}>

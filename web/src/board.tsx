@@ -5,7 +5,7 @@ import { impostorWord, likelyPrompt, spyWord, t, tOr } from './i18n';
 import { LikelyBody, revealLine, winnersLine } from './likely';
 import { questionText, sameRevealLine, TextGameBody } from './text';
 import type { BoardView, Clues, Dawn, Seat, Secret, SpyGuess, Tally, View } from './types';
-import { nameOf, PhaseHeader, roleName, useApp, Who } from './ui';
+import { nameOf, PhaseHeader, Progress, roleName, useApp, Who, WinnerBanner } from './ui';
 
 export { PhaseHeader };
 
@@ -146,7 +146,7 @@ export function SpyReveal({ secret, guess }: { secret?: Secret; guess?: SpyGuess
 
 export function Winner({ winner }: { winner?: string }) {
   if (!winner) return null;
-  return <p class={`headline winner ${winner}`}>{tOr(`win_${winner}`, winner)}</p>;
+  return <WinnerBanner tone={winner} text={tOr(`win_${winner}`, winner)} />;
 }
 
 /**
@@ -177,27 +177,30 @@ export function SeatList({ seats, hideLiving, game }: { seats?: Seat[]; hideLivi
 export function Board({ board }: { board: BoardView }) {
   const scoreGame = SCORE_GAMES.includes(board.id);
   const { narrate, setNarrate } = useApp();
+  const acted = board.acted ?? 0;
   const actors = board.actors ?? 0;
   return (
     <div class="stack">
-      <section class="card stack">
-        <PhaseHeader g={board.id === 'wrote' && board.phase === 'guess' ? { ...board, phase: 'guess_wrote' } : board} />
-        {(board.phase === 'role' || board.phase === 'night') && actors > 0 && (
-          <p class="muted">{t(board.phase === 'role' ? 'ackCount' : 'chose', { n: board.acted ?? 0, total: actors })}</p>
-        )}
-        {board.phase === 'vote' && board.vote && (
-          <p class="muted">
-            {board.vote.round > 1 && `${t('runoffTitle')} · `}
-            {t('votesCast', { n: board.vote.cast, total: board.vote.voters })}
-          </p>
-        )}
-        {canSpeak() && (
-          <label class="switch">
-            <input type="checkbox" checked={narrate} onChange={(e) => setNarrate(e.currentTarget.checked)} />
-            <span>{t('narration')}</span>
-          </label>
-        )}
-      </section>
+      <PhaseHeader g={board.id === 'wrote' && board.phase === 'guess' ? { ...board, phase: 'guess_wrote' } : board} />
+      {canSpeak() && (
+        <label class="card switch">
+          <span>{t('narration')}</span>
+          <input type="checkbox" checked={narrate} onChange={(e) => setNarrate(e.currentTarget.checked)} />
+        </label>
+      )}
+      {(board.phase === 'role' || board.phase === 'night') && actors > 0 && (
+        <Progress n={acted} total={actors} text={t(board.phase === 'role' ? 'ackCount' : 'chose', { n: acted, total: actors })} />
+      )}
+      {board.phase === 'vote' && board.vote && (
+        <>
+          {board.vote.round > 1 && <p class="headline small">{t('runoffTitle')}</p>}
+          <Progress
+            n={board.vote.cast}
+            total={board.vote.voters}
+            text={t('votesCast', { n: board.vote.cast, total: board.vote.voters })}
+          />
+        </>
+      )}
       {(board.phase === 'dawn' || board.phase === 'discussion') && <DawnSummary dawn={board.dawn} />}
       {board.id === 'likely' && <LikelyBody g={{ ...board, seated: false }} />}
       {scoreGame && board.id !== 'likely' && <TextGameBody g={{ ...board, seated: false }} />}

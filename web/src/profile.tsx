@@ -34,7 +34,7 @@ export function ProfileScreen({ onDone }: { onDone?: () => void }) {
         <span class="avatar big" style={{ background: COLORS[color] }}>
           {avatar}
         </span>
-        <strong>{trimmed || '…'}</strong>
+        <strong>{trimmed || t('namePlaceholder')}</strong>
       </div>
       <label class="field">
         <span>{t('name')}</span>

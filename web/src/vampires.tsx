@@ -6,8 +6,9 @@ import type { ComponentChildren } from 'preact';
 import { DawnSummary, PhaseHeader, SeatList, TallyView, Winner } from './board';
 import { t, tOr } from './i18n';
 import type { GameView } from './types';
-import { Avatar, Countdown, Hold, nameOf, roleName, useApp, Who } from './ui';
+import { Avatar, Hold, nameOf, Progress, roleName, useApp, Who } from './ui';
 
+// Deliberately plain: a picture or a coloured card would show across the table.
 function RoleFace({ g }: { g: GameView }) {
   const { view } = useApp();
   const role = g.role ?? '';
@@ -94,7 +95,7 @@ function RolePhase({ g }: { g: GameView }) {
         {g.acked ? '✓ ' : ''}
         {t('gotIt')}
       </button>
-      <p class="muted center">{t('ackCount', { n: g.ackCount ?? 0, total: g.ackTotal ?? 0 })}</p>
+      <Progress n={g.ackCount ?? 0} total={g.ackTotal ?? 0} text={t('ackCount', { n: g.ackCount ?? 0, total: g.ackTotal ?? 0 })} />
     </>
   );
 }
@@ -146,7 +147,7 @@ function Vote({ g }: { g: GameView }) {
       ) : (
         <p class="muted">{t('ghostNoVote')}</p>
       )}
-      <p class="center">{t('votesCast', { n: vote.cast, total: vote.voters })}</p>
+      <Progress n={vote.cast} total={vote.voters} text={t('votesCast', { n: vote.cast, total: vote.voters })} />
     </section>
   );
 }
@@ -183,9 +184,6 @@ export function VampiresScreen({ g }: { g: GameView }) {
     case 'discussion':
       body = (
         <>
-          <div class="center">
-            <Countdown big />
-          </div>
           <DawnSummary dawn={g.dawn} />
           {view.isAdmin && (
             <button class="primary" onClick={() => send({ t: 'skip' })}>
@@ -207,9 +205,7 @@ export function VampiresScreen({ g }: { g: GameView }) {
   }
   return (
     <div class="stack">
-      <section class="card">
-        <PhaseHeader g={g} />
-      </section>
+      <PhaseHeader g={g} />
       {g.alive === false && g.phase !== 'end' && <p class="notice">{t('ghost')}</p>}
       {body}
       {g.role && g.phase !== 'role' && g.phase !== 'end' && (

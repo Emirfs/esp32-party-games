@@ -8,7 +8,7 @@
 [![CI](https://github.com/Emirfs/esp32-party-games/actions/workflows/ci.yml/badge.svg)](https://github.com/Emirfs/esp32-party-games/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-![Four phone screens from a game of Vampires & Villagers: the vampire's role card, the night's victim pick, the discussion after dawn and the open vote at the verdict](docs/media/hero.png)
+![Four phone screens from a game of Vampires & Villagers: the lobby with ready players, the vampire's role card, the night's victim pick and the news at dawn](docs/media/hero.png)
 
 The board opens its own Wi-Fi; everyone at the table joins it and plays in the
 phone browser. Six games so far: **Vampires & Villagers** (Werewolf/Mafia-style)

@@ -6,7 +6,7 @@ import { t, tOr } from './i18n';
 import { PlayerRow } from './lobby';
 import { Qr, wifiQrText } from './qr';
 import type { GameInfo, GameOptions } from './types';
-import { nameOf, PhaseTitle, useApp } from './ui';
+import { clock, GAME_ICONS, nameOf, PhaseTitle, useApp } from './ui';
 
 interface OptionSpec {
   defaults: GameOptions;
@@ -85,32 +85,33 @@ let lastGameId = '';
 
 function OptionsForm({ spec, opts, onChange }: { spec: OptionSpec; opts: GameOptions; onChange: (o: GameOptions) => void }) {
   return (
-    <fieldset class="stack">
-      <legend>{t('options')}</legend>
+    <div class="stack">
       {spec.flags.map((k) => (
         <label class="switch" key={k}>
+          <span>{tOr(`opt_${k}`, k)}</span>
           <input type="checkbox" checked={!!opts[k]} onChange={(e) => onChange({ ...opts, [k]: e.currentTarget.checked })} />
-          <span>{tOr(`opt_${k}`, k)}</span>
         </label>
       ))}
-      {spec.numbers.map(([k, min, max, step]) => (
-        <label class="field" key={k}>
-          <span>{tOr(`opt_${k}`, k)}</span>
-          <input
-            type="number"
-            inputMode="numeric"
-            min={min}
-            max={max}
-            step={step}
-            value={Number(opts[k])}
-            onChange={(e) => {
-              const n = Math.round(Number(e.currentTarget.value));
-              onChange({ ...opts, [k]: Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : spec.defaults[k] });
-            }}
-          />
-        </label>
-      ))}
-    </fieldset>
+      {spec.numbers.map(([k, min, max, step]) => {
+        const n = Number(opts[k]);
+        const text = k.endsWith('Sec') ? clock(n) : String(n);
+        return (
+          <label class="slider" key={k}>
+            <span>{tOr(`opt_${k}`, k)}</span>
+            <output>{text}</output>
+            <input
+              type="range"
+              min={min}
+              max={max}
+              step={step}
+              value={n}
+              aria-valuetext={text}
+              onInput={(e) => onChange({ ...opts, [k]: Number(e.currentTarget.value) })}
+            />
+          </label>
+        );
+      })}
+    </div>
   );
 }
 
@@ -125,23 +126,30 @@ function StartGame({ opts, setOpts }: { opts: AllOptions; setOpts: (o: AllOption
   const game: GameInfo | undefined = games.find((g) => g.id === gameId) ?? games[0];
   if (!game) return null;
   const ready = view.players.filter((p) => p.ready).length;
-  const fits = ready >= game.min && ready <= game.max;
+  const fitsGame = (g: GameInfo) => ready >= g.min && ready <= g.max;
+  const fits = fitsGame(game);
   const spec = OPTION_SPECS[game.id];
   const options = opts[game.id] ?? spec?.defaults ?? {};
   return (
     <section class="card stack">
       <h2>{t('game')}</h2>
-      {games.length > 1 && (
-        <div class="segmented" role="group">
-          {games.map((g) => (
-            <button key={g.id} aria-pressed={g.id === game.id} onClick={() => setGameId(g.id)}>
-              {tOr(`game_${g.id}`, g.id)}
-            </button>
-          ))}
-        </div>
+      <div class="games" role="group" aria-label={t('game')}>
+        {games.map((g) => (
+          <button key={g.id} class={fitsGame(g) ? 'game' : 'game unfit'} aria-pressed={g.id === game.id} onClick={() => setGameId(g.id)}>
+            <span class="game-icon" aria-hidden="true">
+              {GAME_ICONS[g.id] ?? '🎲'}
+            </span>
+            <span class="game-name">{tOr(`game_${g.id}`, g.id)}</span>
+            <span class="game-size">{t('playerRange', { min: g.min, max: g.max })}</span>
+          </button>
+        ))}
+      </div>
+      {spec && (
+        <details>
+          <summary>{t('options')}</summary>
+          <OptionsForm spec={spec} opts={options} onChange={(o) => setOpts({ ...opts, [game.id]: o })} />
+        </details>
       )}
-      {games.length === 1 && <strong>{tOr(`game_${game.id}`, game.id)}</strong>}
-      {spec && <OptionsForm spec={spec} opts={options} onChange={(o) => setOpts({ ...opts, [game.id]: o })} />}
       <button class="primary" disabled={!fits} onClick={() => send({ t: 'start', game: game.id, options })}>
         {t('start', { n: ready })}
       </button>
@@ -161,8 +169,12 @@ function RunningGame() {
         {tOr(`game_${g.id}`, g.id)} · <PhaseTitle phase={g.phase} round={g.round} />
       </h2>
       {!ended && (
-        // The box refuses skip in these phases (docs/protocol.md).
-        <button class="secondary" disabled={g.phase === 'night' || g.phase === 'guess'} onClick={() => send({ t: 'skip' })}>
+        // The box refuses skip at night and during the spy's guess (docs/protocol.md).
+        <button
+          class="secondary"
+          disabled={g.phase === 'night' || (g.id === 'spy' && g.phase === 'guess')}
+          onClick={() => send({ t: 'skip' })}
+        >
           {g.phase === 'discussion' ? t('endDiscussion') : g.phase === 'clues' ? t('toVote') : t('skip')}
         </button>
       )}
@@ -220,17 +232,21 @@ export function AdminTab({ opts, setOpts }: { opts: AllOptions; setOpts: (o: All
               {p.pid !== view.me && (
                 <span class="row-actions">
                   <button
-                    class="small secondary"
+                    class="icon secondary"
+                    aria-label={t('makeAdmin')}
+                    title={t('makeAdmin')}
                     onClick={() => confirm(t('confirmTransfer', { name: nameOf(view, p.pid) })) && send({ t: 'transfer', pid: p.pid })}
                   >
-                    {t('makeAdmin')}
+                    👑
                   </button>
                   {!view.game && (
                     <button
-                      class="small danger"
+                      class="icon danger"
+                      aria-label={t('kick')}
+                      title={t('kick')}
                       onClick={() => confirm(t('confirmKick', { name: nameOf(view, p.pid) })) && send({ t: 'kick', pid: p.pid })}
                     >
-                      {t('kick')}
+                      ✕
                     </button>
                   )}
                 </span>

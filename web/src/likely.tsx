@@ -4,7 +4,7 @@
 
 import { likelyPrompt, t } from './i18n';
 import type { GameView, LikelyReveal, Seat, TableView, View } from './types';
-import { Countdown, nameOf, PhaseHeader, useApp, Who } from './ui';
+import { nameOf, PhaseHeader, Progress, ScoreList, useApp, Who, WinnerBanner } from './ui';
 import { TargetGrid } from './vampires';
 
 function names(view: View, pids: number[]): string {
@@ -93,21 +93,7 @@ function Scores({ g }: { g: GameView }) {
       </section>
     );
   }
-  return (
-    <section class="card">
-      <h2>{t('scores')}</h2>
-      <ul class="seats">
-        {[...seats]
-          .sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
-          .map((s) => (
-            <li key={s.pid}>
-              <Who pid={s.pid} small />
-              <span class="num">{t('points', { n: s.score ?? 0 })}</span>
-            </li>
-          ))}
-      </ul>
-    </section>
-  );
+  return <ScoreList seats={seats} />;
 }
 
 /** Body of a Who's Most Likely game for a seated phone (`seated`) or the public table. */
@@ -120,9 +106,6 @@ export function LikelyBody({ g }: { g: GameView }) {
       {g.phase !== 'end' && <Prompt g={g} />}
       {ask && (
         <>
-          <div class="center">
-            <Countdown big />
-          </div>
           {g.seated && (
             <section class="card stack">
               <TargetGrid
@@ -133,11 +116,11 @@ export function LikelyBody({ g }: { g: GameView }) {
               <p class="muted small">{t(g.openVotes ? 'likelyHintOpen' : 'likelyHint')}</p>
             </section>
           )}
-          {vote && <p class="center">{t('votesCast', { n: vote.cast, total: vote.voters })}</p>}
+          {vote && <Progress n={vote.cast} total={vote.voters} text={t('votesCast', { n: vote.cast, total: vote.voters })} />}
         </>
       )}
       {g.phase === 'reveal' && <RevealView g={g} />}
-      {g.phase === 'end' && <p class="headline winner">{winnersLine(g.winners, view)}</p>}
+      {g.phase === 'end' && <WinnerBanner text={winnersLine(g.winners, view)} />}
       <Scores g={g} />
     </>
   );
@@ -147,9 +130,7 @@ export function LikelyScreen({ g }: { g: GameView }) {
   const { view, send } = useApp();
   return (
     <div class="stack">
-      <section class="card">
-        <PhaseHeader g={g} />
-      </section>
+      <PhaseHeader g={g} />
       <LikelyBody g={g} />
       {g.phase === 'end' &&
         (view.isAdmin ? (

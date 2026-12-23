@@ -7,7 +7,7 @@ import type { ComponentChildren } from 'preact';
 import { ClueOrder, GuessWait, PhaseHeader, SeatList, SpyReveal, TallyView, Winner } from './board';
 import { impostorWord, spyCategory, spyWord, t, tOr } from './i18n';
 import type { GameView, SpyGuess } from './types';
-import { Countdown, Hold, roleName, useApp } from './ui';
+import { Hold, Progress, roleName, useApp } from './ui';
 import { TargetGrid } from './vampires';
 
 function SecretFace({ g }: { g: GameView }) {
@@ -59,7 +59,7 @@ function RolePhase({ g }: { g: GameView }) {
         {g.acked ? '✓ ' : ''}
         {t('gotIt')}
       </button>
-      <p class="muted center">{t('ackCount', { n: g.ackCount ?? 0, total: g.ackTotal ?? 0 })}</p>
+      <Progress n={g.ackCount ?? 0} total={g.ackTotal ?? 0} text={t('ackCount', { n: g.ackCount ?? 0, total: g.ackTotal ?? 0 })} />
     </>
   );
 }
@@ -68,9 +68,6 @@ function Clues({ g }: { g: GameView }) {
   const { view, send } = useApp();
   return (
     <>
-      <div class="center">
-        <Countdown big />
-      </div>
       <ClueOrder clues={g.clues} />
       {view.isAdmin && (
         <button class="primary" onClick={() => send({ t: 'skip' })}>
@@ -101,7 +98,7 @@ function Vote({ g }: { g: GameView }) {
       ) : (
         <p class="muted">{t('outNoVote')}</p>
       )}
-      <p class="center">{t('votesCast', { n: vote.cast, total: vote.voters })}</p>
+      <Progress n={vote.cast} total={vote.voters} text={t('votesCast', { n: vote.cast, total: vote.voters })} />
     </section>
   );
 }
@@ -120,7 +117,7 @@ function Guess({ g, guess }: { g: GameView; guess?: SpyGuess }) {
         {guess.choices.map((w) => (
           <button
             key={w}
-            class="tile word"
+            class="tile"
             aria-pressed={w === guess.pick}
             onClick={() => send({ t: 'act', phaseId: g.phaseId, target: w })}
           >
@@ -174,9 +171,7 @@ export function SpyScreen({ g }: { g: GameView }) {
   }
   return (
     <div class="stack">
-      <section class="card">
-        <PhaseHeader g={g} />
-      </section>
+      <PhaseHeader g={g} />
       {g.alive === false && g.phase !== 'end' && g.guess?.spy !== view.me && <p class="notice">{t('outPlayer')}</p>}
       {body}
       {(g.role || g.secret) && g.phase !== 'role' && g.phase !== 'end' && (
