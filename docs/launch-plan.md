@@ -1,7 +1,5 @@
 # Launch plan
 
-> Türkçe: [launch-plan.tr.md](launch-plan.tr.md). This English text is the source of truth.
-
 Most channels give a project one real chance at attention. Launch only when a
 visitor can play a game within minutes, not while the repo is a connection test.
 

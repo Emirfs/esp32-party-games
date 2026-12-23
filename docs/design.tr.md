@@ -273,4 +273,4 @@ silinir ve tur baştan başlar. Sonraki tur yerleşik listeye döner.
 
 ## 14. Fazlar
 
-Fazlar, görevleri ve bitiş ölçütleri [roadmap.tr.md](roadmap.tr.md)'de; duyuru [launch-plan.tr.md](launch-plan.tr.md)'de.
+Fazlar, görevleri ve bitiş ölçütleri [roadmap.md](roadmap.md)'de; duyuru [launch-plan.md](launch-plan.md)'de (ikisi de İngilizce).

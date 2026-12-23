@@ -43,9 +43,9 @@ TypeScript, UI in English (default) and Turkish. Design and rules:
 | `docs/design.md` (+ `.tr.md`) | Design, add-on/pin plan, game rules | Translation in the same commit |
 | `docs/protocol.md` (+ `.tr.md`) | WebSocket protocol v1, view schema, game options | Firmware and web in the same commit |
 | `docs/add-a-game.md` (+ `.tr.md`), `CONTRIBUTING.md` (+ `.tr.md`) | Contributor guides | Translation in the same commit |
-| `docs/phase0-field-test.md` (+ `.tr.md`) | Phone field test steps and result tables | Translation in the same commit |
-| `docs/roadmap.md` (+ `.tr.md`) | Single source for phases, tasks, status and exit criteria | Tick tasks in the same commit as the work; translation too |
-| `docs/launch-plan.md` (+ `.tr.md`) | Launch prerequisites, channels and order | Translation in the same commit |
+| `docs/phase0-field-test.md` | Phone field test steps and result tables (English only) | — |
+| `docs/roadmap.md` | Single source for phases, tasks, status and exit criteria (English only) | Tick tasks in the same commit as the work |
+| `docs/launch-plan.md` | Launch prerequisites, channels and order (English only) | — |
 | `docs/media/` | `hero.png` (README), `social-preview.png` (repo settings) | Regenerate from the simulator after UI changes |
 
 ## Contracts (single source)

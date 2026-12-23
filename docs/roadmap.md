@@ -1,7 +1,5 @@
 # Roadmap
 
-> Türkçe: [roadmap.tr.md](roadmap.tr.md). This English text is the source of truth.
-
 The single source for phases, their tasks and exit criteria. Design and rules:
 [design.md](design.md). Launch: [launch-plan.md](launch-plan.md).
 

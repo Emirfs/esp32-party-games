@@ -7,7 +7,7 @@
 Yardımınız için teşekkürler! Yeni oyunlar, çeviriler, gerçek oyun gecelerinden
 hata raporları ve donanım notları; hepsi memnuniyetle karşılanır. Önce
 [CONTEXT.md](CONTEXT.md) (dosya haritası ve sözleşmeler),
-[docs/design.tr.md](docs/design.tr.md) ve [docs/roadmap.tr.md](docs/roadmap.tr.md)
+[docs/design.tr.md](docs/design.tr.md) ve [docs/roadmap.md](docs/roadmap.md) (İngilizce)
 dosyalarını okuyun. `good first issue` etiketli konular iyi bir başlangıçtır;
 oyun mu eklemek istiyorsunuz? [docs/add-a-game.tr.md](docs/add-a-game.tr.md)'yi okuyun.
 
@@ -46,6 +46,7 @@ klasörünü taşıdıysanız `firmware/.pio` klasörünü silin.
   inceleyen düzeltir.
 - **İki dilli belgeler.** Esas metin İngilizce `X.md`'dir; onu değiştiren commit
   `X.tr.md` çevirisini de günceller (ya da PR'da çeviri için yardım isteyin).
+  Planlama belgeleri (yol haritası, duyuru planı, saha testi) yalnızca İngilizcedir.
 - **Kutu her zaman haklıdır.** Oyun kuralları ve gizli bilgi firmware'dedir. Telefon
   yalnızca niyetini bildirir ve yalnızca kendi görünümünü alır; bir telefona,
   oyuncusunun bilmemesi gereken hiçbir şey gönderilmez.

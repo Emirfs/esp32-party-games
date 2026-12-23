@@ -140,7 +140,8 @@ board instead: join its Wi-Fi from your PC and run `npm run dev` in `web/`.
 
 The UI opens in Turkish when the phone's language is Turkish and in English
 otherwise; the EN/TR buttons switch it. Strings live in `web/src/i18n.ts`.
-Docs are written in English with Turkish translations next to them (`*.tr.md`).
+Docs are written in English; guides and rules have Turkish translations next to
+them (`*.tr.md`).
 
 ## License
 

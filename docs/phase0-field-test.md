@@ -1,7 +1,5 @@
 # Phase 0 — Field test
 
-> Türkçe: [phase0-field-test.tr.md](phase0-field-test.tr.md). This English text is the source of truth.
-
 Goal: measure the four assumptions the design rests on with real phones. The
 results drive the reconnect, portal and power decisions of phase 1.
 

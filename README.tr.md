@@ -137,14 +137,14 @@ içinde `npm run dev` çalıştırın.
 - [docs/protocol.tr.md](docs/protocol.tr.md) — WebSocket protokolü ve görünüm şeması
 - [docs/add-a-game.tr.md](docs/add-a-game.tr.md) — kendi oyununuzu ekleyin
 - [CONTRIBUTING.tr.md](CONTRIBUTING.tr.md) — kurulum, kurallar, testler, pull request'ler
-- [docs/roadmap.tr.md](docs/roadmap.tr.md) — fazlar, görevler ve durum
+- [docs/roadmap.md](docs/roadmap.md) — fazlar, görevler ve durum (İngilizce)
 - [docs/design.tr.md](docs/design.tr.md) — tasarım, eklenti planı ve oyun kuralları
 
 ## Diller
 
 Arayüz telefonun dili Türkçeyse Türkçe, değilse İngilizce açılır; EN/TR
 düğmeleri değiştirir. Metinler `web/src/i18n.ts` içinde. Belgeler İngilizce
-yazılır, Türkçe çevirileri yanlarında durur (`*.tr.md`).
+yazılır; rehberlerin ve kuralların Türkçe çevirileri yanlarında durur (`*.tr.md`).
 
 ## Lisans
 

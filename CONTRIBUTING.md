@@ -42,6 +42,7 @@ delete `firmware/.pio`.
   Turkish? Add your best guess and say so in the PR; a reviewer will fix it.
 - **Bilingual docs.** English `X.md` is the source of truth; a change to it
   updates `X.tr.md` in the same commit (or ask for help with the translation in the PR).
+  Planning docs (roadmap, launch plan, field test) are English only.
 - **The box is authoritative.** Game rules and hidden information live in the
   firmware. A phone sends intents and receives only its own view; never send a
   phone something its player may not know.
